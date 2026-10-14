@@ -42,7 +42,15 @@ export default function SalonDetails() {
       setLoading(true);
       setError("");
 
-      const response = await fetch(`${API_URL}/api/admin/salons/${id}`);
+      
+const token = localStorage.getItem("adminToken");
+
+const response = await fetch(`${API_URL}/api/admin/salons/${id}`, {
+  headers: {
+    Authorization: `Bearer ${token}`,
+  },
+});
+
 
       if (!response.ok) {
         throw new Error("Failed to fetch salon");
@@ -61,12 +69,19 @@ export default function SalonDetails() {
 
   const handleApprove = async () => {
   try {
-    const response = await fetch(
-      `${API_URL}/api/admin/salons/${id}/approve`,
-      {
-        method: "PATCH",
-      }
-    );
+    
+const token = localStorage.getItem("adminToken");
+
+const response = await fetch(
+  `${API_URL}/api/admin/salons/${id}/approve`,
+  {
+    method: "PATCH",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  }
+);
+
 
     const data = await response.json();
 
@@ -97,9 +112,12 @@ const handleReject = async () => {
       `${API_URL}/api/admin/salons/${id}/reject`,
       {
         method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        
+headers: {
+  "Content-Type": "application/json",
+  Authorization: `Bearer ${localStorage.getItem("adminToken")}`,
+},
+
         body: JSON.stringify({
           rejectionReason: rejectionReason.trim(),
         }),
@@ -515,13 +533,40 @@ const handleReject = async () => {
     <Button
       size="small"
       variant="text"
-      onClick={() => {
-        const documentUrl = document.value.startsWith("http")
-          ? document.value
-          : `${API_URL}${document.value}`;
+      
+onClick={async () => {
+  try {
+    const token = localStorage.getItem("adminToken");
+    const documentType = document.name.startsWith("Aadhaar")
+      ? "aadhaar"
+      : "pan";
 
-        window.open(documentUrl, "_blank");
-      }}
+    const response = await fetch(
+      `${API_URL}/api/admin/salons/${id}/kyc/${documentType}`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("Document could not be opened");
+    }
+
+    const data = await response.json();
+
+    if (data.url) {
+      window.open(data.url, "_blank", "noopener,noreferrer");
+    } else {
+      throw new Error("Document URL not found");
+    }
+  } catch (error) {
+    console.error("Open KYC document error:", error);
+    alert("The document could not be opened..");
+  }
+}}
+
       sx={{
         minWidth: "auto",
         padding: 0,

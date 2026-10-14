@@ -347,10 +347,6 @@ export default function NotificationDetails() {
           />
         </Box>
       </Card>
-
-      {/* =====================================================
-          INFORMATION CARDS
-      ===================================================== */}
       <Box
         sx={{
           display: "grid",
@@ -362,7 +358,6 @@ export default function NotificationDetails() {
           mb: 2.5,
         }}
       >
-        {/* Notification Information */}
         <Card
           sx={{
             p: { xs: 2.5, md: 3 },
@@ -375,27 +370,22 @@ export default function NotificationDetails() {
             icon={<NotificationsActive />}
             title="Notification Information"
           />
-
           <InfoRow
             label="Notification ID"
             value={`#${notification.id}`}
           />
-
           <InfoRow
             label="Title"
             value={notification.title || "-"}
           />
-
           <InfoRow
             label="Type"
             value="General"
           />
-
           <InfoRow
             label="Date"
             value={formatDate(notification.createdAt)}
           />
-
           <InfoRow
             label="Status"
             value={
@@ -412,8 +402,6 @@ export default function NotificationDetails() {
             last
           />
         </Card>
-
-        {/* Recipient Information */}
         <Card
           sx={{
             p: { xs: 2.5, md: 3 },
@@ -426,22 +414,18 @@ export default function NotificationDetails() {
             icon={<Person />}
             title="Recipient Information"
           />
-
           <InfoRow
             label="Recipient"
             value={recipient}
           />
-
           <InfoRow
             label="Recipient Type"
             value={recipientType}
           />
-
           <InfoRow
             label="User ID"
             value={notification.user?.id || "-"}
           />
-
           <InfoRow
             label="Email"
             value={notification.user?.email || "-"}
@@ -449,10 +433,6 @@ export default function NotificationDetails() {
           />
         </Card>
       </Box>
-
-      {/* =====================================================
-          NOTIFICATION MESSAGE
-      ===================================================== */}
       <Card
         sx={{
           p: { xs: 2.5, md: 3 },
@@ -472,7 +452,6 @@ export default function NotificationDetails() {
         >
           Notification Message
         </Typography>
-
         <Box
           sx={{
             p: { xs: 2, md: 2.5 },
@@ -492,11 +471,7 @@ export default function NotificationDetails() {
           </Typography>
         </Box>
       </Card>
-
-      {/* =====================================================
-          DELIVERY INFORMATION
-      ===================================================== */}
-      <Card
+<Card
         sx={{
           p: { xs: 2.5, md: 3 },
           borderRadius: 3,
@@ -514,7 +489,6 @@ export default function NotificationDetails() {
         >
           Delivery Information
         </Typography>
-
         <Box
           sx={{
             display: "grid",
@@ -530,12 +504,10 @@ export default function NotificationDetails() {
             value={statusLabel}
             status={notification.isRead}
           />
-
           <InfoBox
             label="Notification Type"
             value="General"
           />
-
           <InfoBox
             label="Sent Date"
             value={formatDate(notification.createdAt)}
@@ -545,11 +517,6 @@ export default function NotificationDetails() {
     </Box>
   );
 }
-
-/* =========================================================
-   SECTION HEADER
-========================================================= */
-
 function SectionHeader({ icon, title }) {
   return (
     <Box
@@ -575,7 +542,6 @@ function SectionHeader({ icon, title }) {
       >
         {icon}
       </Box>
-
       <Typography
         sx={{
           fontSize: 16,
@@ -588,11 +554,6 @@ function SectionHeader({ icon, title }) {
     </Box>
   );
 }
-
-/* =========================================================
-   INFO ROW
-========================================================= */
-
 function InfoRow({ label, value, last = false }) {
   return (
     <Box
@@ -616,7 +577,6 @@ function InfoRow({ label, value, last = false }) {
       >
         {label}
       </Typography>
-
       <Typography
         component="div"
         sx={{
@@ -633,11 +593,6 @@ function InfoRow({ label, value, last = false }) {
     </Box>
   );
 }
-
-/* =========================================================
-   QUICK INFO
-========================================================= */
-
 function QuickInfo({ label, value, last = false }) {
   return (
     <Box
@@ -665,7 +620,6 @@ function QuickInfo({ label, value, last = false }) {
       >
         {label}
       </Typography>
-
       <Typography
         sx={{
           fontSize: 14,
@@ -681,11 +635,6 @@ function QuickInfo({ label, value, last = false }) {
     </Box>
   );
 }
-
-/* =========================================================
-   INFO BOX
-========================================================= */
-
 function InfoBox({ label, value, status }) {
   const getStatusStyle = (isRead) => {
     if (isRead) {
@@ -694,13 +643,11 @@ function InfoBox({ label, value, status }) {
         color: "#21864B",
       };
     }
-
     return {
       backgroundColor: "#FFF5DE",
       color: "#A66B00",
     };
   };
-
   return (
     <Box
       sx={{
@@ -723,7 +670,6 @@ function InfoBox({ label, value, status }) {
       >
         {label}
       </Typography>
-
       {typeof status === "boolean" ? (
         <Chip
           label={value}

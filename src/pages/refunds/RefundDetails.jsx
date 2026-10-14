@@ -23,6 +23,7 @@ import {
 } from "@mui/icons-material";
 import { useNavigate, useParams } from "react-router-dom";
 import { API_URL } from "../../constants/api";
+import { Grid } from "@mui/material";
 
 function InfoRow({ icon, label, value }) {
   return (
@@ -432,72 +433,6 @@ const formatTime = (value) => {
             </Box>
           </Box>
 
-          {/* Customer */}
-          <Box
-            sx={{
-              backgroundColor: "#FFFFFF",
-              border: "1px solid #ECE9F1",
-              borderRadius: 3,
-              p: 2.5,
-              mb: 2.5,
-            }}
-          >
-            <Typography
-              sx={{
-                fontSize: 16,
-                fontWeight: 800,
-                color: "#292431",
-                mb: 2,
-              }}
-            >
-              Customer Information
-            </Typography>
-
-            <InfoRow
-              icon={<Person fontSize="small" />}
-              label="Customer"
-              value={customer?.name}
-            />
-
-            <InfoRow
-              icon={<Phone fontSize="small" />}
-              label="Mobile"
-              value={customer?.mobile}
-            />
-
-            <InfoRow
-              icon={<Email fontSize="small" />}
-              label="Email"
-              value={customer?.email}
-            />
-          </Box>
-
-          {/* Salon */}
-          <Box
-            sx={{
-              backgroundColor: "#FFFFFF",
-              border: "1px solid #ECE9F1",
-              borderRadius: 3,
-              p: 2.5,
-            }}
-          >
-            <Typography
-              sx={{
-                fontSize: 16,
-                fontWeight: 800,
-                color: "#292431",
-                mb: 2,
-              }}
-            >
-              Salon Information
-            </Typography>
-
-            <InfoRow
-              icon={<Storefront fontSize="small" />}
-              label="Salon"
-              value={salon?.name}
-            />
-          </Box>
         </Box>
 
         {/* Right */}
@@ -628,6 +563,55 @@ const formatTime = (value) => {
             </Button>
           </Box>
         </Box>
+        {/* Customer and Salon Information */}
+<Box
+  sx={{
+    gridColumn: "1 / -1",
+    display: "grid",
+    gridTemplateColumns: {
+      xs: "1fr",
+      md: "1fr 1fr",
+    },
+    gap: 2.5,
+    width: "100%",
+  }}
+>
+  {/* Customer Information */}
+  <Box
+    sx={{
+      backgroundColor: "#FFFFFF",
+      border: "1px solid #ECE9F1",
+      borderRadius: 3,
+      p: 2.5,
+      minWidth: 0,
+    }}
+  >
+    <Typography sx={{ fontSize: 16, fontWeight: 800, color: "#292431", mb: 2 }}>
+      Customer Information
+    </Typography>
+
+    <InfoRow icon={<Person fontSize="small" />} label="Customer" value={customer?.name} />
+    <InfoRow icon={<Phone fontSize="small" />} label="Mobile" value={customer?.mobile} />
+    <InfoRow icon={<Email fontSize="small" />} label="Email" value={customer?.email} />
+  </Box>
+
+  {/* Salon Information */}
+  <Box
+    sx={{
+      backgroundColor: "#FFFFFF",
+      border: "1px solid #ECE9F1",
+      borderRadius: 3,
+      p: 2.5,
+      minWidth: 0,
+    }}
+  >
+    <Typography sx={{ fontSize: 16, fontWeight: 800, color: "#292431", mb: 2 }}>
+      Salon Information
+    </Typography>
+
+    <InfoRow icon={<Storefront fontSize="small" />} label="Salon" value={salon?.name} />
+  </Box>
+</Box>
       </Box>
     </Box>
   );

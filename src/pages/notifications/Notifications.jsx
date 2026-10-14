@@ -35,9 +35,14 @@ const notificationsPerPage = 10;
   useEffect(() => {
     const fetchNotifications = async () => {
       try {
-        const response = await fetch(
-          `${API_URL}/api/admin/notifications`
-        );
+        
+const adminString = localStorage.getItem("admin");
+const adminId = adminString ? Number(JSON.parse(adminString).id) : 0;
+
+const response = await fetch(
+  `${API_URL}/api/admin/notifications?adminId=${adminId}`
+);
+
 
         if (!response.ok) {
           throw new Error("Failed to fetch notifications");

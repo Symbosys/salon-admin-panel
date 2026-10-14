@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { API_URL } from "../../constants/api";
-
 import {
   Box,
   Button,
@@ -11,7 +10,6 @@ import {
   Typography,
   IconButton,
 } from "@mui/material";
-
 import {
   ArrowBack,
   Person,
@@ -24,133 +22,110 @@ import {
   CheckCircle,
   Phone,
   Email,
-LocationOn,
-Category,
-Badge,
-AttachMoney,
-Payment,
+  LocationOn,
+  Category,
+  Badge,
+  AttachMoney,
+  Payment,
 } from "@mui/icons-material";
-
 export default function BookingDetails() {
   const navigate = useNavigate();
   const { id } = useParams();
-
   const [booking, setBooking] = useState(null);
-const [loading, setLoading] = useState(true);
-const [error, setError] = useState("");
-
-useEffect(() => {
-  const fetchBooking = async () => {
-    try {
-      setLoading(true);
-      setError("");
-
-      const response = await fetch(
-        `${API_URL}/api/admin/bookings/${id}`
-      );
-
-      if (!response.ok) {
-        throw new Error("Failed to fetch booking");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    const fetchBooking = async () => {
+      try {
+        setLoading(true);
+        setError("");
+        const response = await fetch(`${API_URL}/api/admin/bookings/${id}`);
+        if (!response.ok) {
+          throw new Error("Failed to fetch booking");
+        }
+        const data = await response.json();
+        setBooking(data);
+      } catch (error) {
+        console.error("Fetch Booking Error:", error);
+        setError("Unable to load booking details");
+      } finally {
+        setLoading(false);
       }
-
-      const data = await response.json();
-
-      setBooking(data);
+    };
+    if (id) {
+      fetchBooking();
+    }
+  }, [id]);
+  const handleCancelBooking = async () => {
+    if (!window.confirm("Are you sure you want to cancel this booking?")) {
+      return;
+    }
+    try {
+      const response = await fetch(
+        `${API_URL}/api/admin/bookings/${booking.id}/status`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            status: "CANCELLED",
+          }),
+        },
+      );
+      if (!response.ok) {
+        throw new Error("Failed to cancel booking");
+      }
+      setBooking((prev) => ({
+        ...prev,
+        status: "CANCELLED",
+      }));
     } catch (error) {
-      console.error("Fetch Booking Error:", error);
-      setError("Unable to load booking details");
-    } finally {
-      setLoading(false);
+      console.error("Cancel Booking Error:", error);
+      alert("Unable to cancel booking");
     }
   };
-
-  if (id) {
-    fetchBooking();
-  }
-}, [id]);
-
-const handleCancelBooking = async () => {
-  if (!window.confirm("Are you sure you want to cancel this booking?")) {
-    return;
-  }
-
-  try {
-    const response = await fetch(
-      `${API_URL}/api/admin/bookings/${booking.id}/status`,
-      {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          status: "CANCELLED",
-        }),
-      }
+  const formatTimelineDate = (date) => {
+    if (!date) return "N/A";
+    return new Date(date).toLocaleString("en-GB", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    });
+  };
+  if (loading) {
+    return (
+      <Box
+        sx={{
+          width: "100%",
+          minHeight: 300,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <Typography>Loading booking details...</Typography>
+      </Box>
     );
-
-    if (!response.ok) {
-      throw new Error("Failed to cancel booking");
-    }
-
-    setBooking((prev) => ({
-      ...prev,
-      status: "CANCELLED",
-    }));
-  } catch (error) {
-    console.error("Cancel Booking Error:", error);
-    alert("Unable to cancel booking");
   }
-};
-
-const formatTimelineDate = (date) => {
-  if (!date) return "N/A";
-
-  return new Date(date).toLocaleString("en-GB", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: true,
-  });
-};
-
-if (loading) {
-  return (
-    <Box
-      sx={{
-        width: "100%",
-        minHeight: 300,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-      }}
-    >
-      <Typography>
-        Loading booking details...
-      </Typography>
-    </Box>
-  );
-}
-
-if (error || !booking) {
-  return (
-    <Box
-      sx={{
-        width: "100%",
-        minHeight: 300,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-      }}
-    >
-      <Typography color="error">
-        {error || "Booking not found"}
-      </Typography>
-    </Box>
-  );
-}
-
+  if (error || !booking) {
+    return (
+      <Box
+        sx={{
+          width: "100%",
+          minHeight: 300,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <Typography color="error">{error || "Booking not found"}</Typography>
+      </Box>
+    );
+  }
   return (
     <Box
       sx={{
@@ -159,7 +134,6 @@ if (error || !booking) {
         maxWidth: "100%",
       }}
     >
-      {/* Header */}
       <Box
         sx={{
           display: "flex",
@@ -170,25 +144,24 @@ if (error || !booking) {
         }}
       >
         <IconButton
-  onClick={() => navigate("/bookings")}
-  sx={{
-    width: 44,
-    height: 44,
-    flexShrink: 0,
-    borderRadius: "50%",
-    border: "1px solid #E6E1F2",
-    backgroundColor: "#FFFFFF",
-    color: "#5B3CC4",
-    boxShadow: "0 2px 8px rgba(31,25,48,0.06)",
-    "&:hover": {
-      backgroundColor: "#F5F1FF",
-      borderColor: "#D8CFF2",
-    },
-  }}
->
-  <ArrowBack sx={{ fontSize: 21 }} />
-</IconButton>
-
+          onClick={() => navigate("/bookings")}
+          sx={{
+            width: 44,
+            height: 44,
+            flexShrink: 0,
+            borderRadius: "50%",
+            border: "1px solid #E6E1F2",
+            backgroundColor: "#FFFFFF",
+            color: "#5B3CC4",
+            boxShadow: "0 2px 8px rgba(31,25,48,0.06)",
+            "&:hover": {
+              backgroundColor: "#F5F1FF",
+              borderColor: "#D8CFF2",
+            },
+          }}
+        >
+          <ArrowBack sx={{ fontSize: 21 }} />
+        </IconButton>
         <Box sx={{ flex: 1 }}>
           <Typography
             sx={{
@@ -199,7 +172,6 @@ if (error || !booking) {
           >
             Booking Details
           </Typography>
-
           <Typography
             sx={{
               fontSize: 13,
@@ -210,30 +182,26 @@ if (error || !booking) {
             View complete booking information
           </Typography>
         </Box>
-{["PENDING", "ACCEPTED"].includes(
-  booking?.status?.toUpperCase()
-) && (
-  <Button
-    variant="outlined"
-    onClick={handleCancelBooking}
-    sx={{
-      color: "#C43D3D",
-      borderColor: "#E7B8B8",
-      textTransform: "none",
-      fontWeight: 700,
-      px: 2.5,
-      "&:hover": {
-        borderColor: "#C43D3D",
-        backgroundColor: "#FFF5F5",
-      },
-    }}
-  >
-    Cancel Booking
-  </Button>
-)}
+        {["PENDING", "ACCEPTED"].includes(booking?.status?.toUpperCase()) && (
+          <Button
+            variant="outlined"
+            onClick={handleCancelBooking}
+            sx={{
+              color: "#C43D3D",
+              borderColor: "#E7B8B8",
+              textTransform: "none",
+              fontWeight: 700,
+              px: 2.5,
+              "&:hover": {
+                borderColor: "#C43D3D",
+                backgroundColor: "#FFF5F5",
+              },
+            }}
+          >
+            Cancel Booking
+          </Button>
+        )}
       </Box>
-
-      {/* Booking Header */}
       <Card
         sx={{
           borderRadius: 3,
@@ -262,7 +230,6 @@ if (error || !booking) {
             >
               Booking ID
             </Typography>
-
             <Typography
               sx={{
                 fontSize: 22,
@@ -273,7 +240,6 @@ if (error || !booking) {
               {booking.bookingId}
             </Typography>
           </Box>
-
           <Chip
             label={booking.status}
             sx={{
@@ -284,8 +250,6 @@ if (error || !booking) {
           />
         </Box>
       </Card>
-
-      {/* Appointment Summary */}
       <Box
         sx={{
           display: "grid",
@@ -301,29 +265,27 @@ if (error || !booking) {
           icon={<CalendarMonth />}
           title="Appointment Date"
           value={new Date(booking.date).toLocaleDateString("en-GB", {
-  day: "2-digit",
-  month: "short",
-  year: "numeric",
-})}
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+          })}
         />
-
         <SummaryCard
           icon={<AccessTime />}
           title="Appointment Time"
           value={booking.time || "N/A"}
         />
-
         <SummaryCard
           icon={<Payments />}
           title="Booking Amount"
-          value={`₹${booking.payment?.amount ??
-booking.finalAmount ??
-booking.amount ??
-0}`}
+          value={`₹${
+            booking.payment?.amount ??
+            booking.finalAmount ??
+            booking.amount ??
+            0
+          }`}
         />
       </Box>
-
-      {/* Main Content */}
       <Box
         sx={{
           display: "grid",
@@ -334,50 +296,39 @@ booking.amount ??
           gap: 2.5,
         }}
       >
-        {/* Customer */}
-        <InfoCard
-          title="Customer Information"
-          icon={<Person />}
-        >
+        <InfoCard title="Customer Information" icon={<Person />}>
           <InfoRow
             icon={<Person />}
             label="Name"
             value={booking.customer.name}
           />
-
           <InfoRow
             icon={<Phone />}
             label="Mobile"
             value={booking.customer.mobile}
           />
-
           <InfoRow
-  icon={<Email />}
-  label="Email"
-  value={booking.customer.email || "N/A"}
-/>
+            icon={<Email />}
+            label="Email"
+            value={booking.customer.email || "N/A"}
+          />
         </InfoCard>
-
-        {/* Payment */}
-        <InfoCard
-          title="Payment Information"
-          icon={<Payments />}
-        >
+        <InfoCard title="Payment Information" icon={<Payments />}>
           <InfoRow
             icon={<ReceiptLong />}
             label="Amount"
-            value={`₹${booking.payment?.amount ??
-booking.finalAmount ??
-booking.amount ??
-0}`}
+            value={`₹${
+              booking.payment?.amount ??
+              booking.finalAmount ??
+              booking.amount ??
+              0
+            }`}
           />
-
           <InfoRow
-          icon={<Payment />}
+            icon={<Payment />}
             label="Payment Method"
             value={booking.payment?.paymentMethod || "N/A"}
           />
-
           <Box
             sx={{
               display: "flex",
@@ -394,7 +345,6 @@ booking.amount ??
             >
               Payment Status
             </Typography>
-
             <Chip
               icon={<CheckCircle />}
               label={booking.payment?.status || "N/A"}
@@ -408,99 +358,79 @@ booking.amount ??
             />
           </Box>
         </InfoCard>
-
-        {/* Salon */}
-        <InfoCard
-          title="Salon Information"
-          icon={<Storefront />}
-        >
+        <InfoCard title="Salon Information" icon={<Storefront />}>
           <InfoRow
             icon={<Storefront />}
             label="Salon"
             value={booking.salon.name}
           />
-
           <InfoRow
-          icon={<Person />}
+            icon={<Person />}
             label="Owner"
             value={
-  booking.salon.partner?.name ||
-  booking.salon.ownerName ||
-  booking.salon.owner?.name ||
-  "N/A"
-}
+              booking.salon.partner?.name ||
+              booking.salon.ownerName ||
+              booking.salon.owner?.name ||
+              "N/A"
+            }
           />
-
           <InfoRow
-          icon={<LocationOn />}
+            icon={<LocationOn />}
             label="Location"
             value={
-  [
-    booking.salon.address,
-    booking.salon.city,
-    booking.salon.state,
-    booking.salon.pincode,
-  ]
-    .filter(Boolean)
-    .join(", ") || "N/A"
-}
+              [
+                booking.salon.address,
+                booking.salon.city,
+                booking.salon.state,
+                booking.salon.pincode,
+              ]
+                .filter(Boolean)
+                .join(", ") || "N/A"
+            }
           />
-
           <InfoRow
             icon={<Phone />}
             label="Mobile"
-            value={booking.salon.partner?.mobile ||
-booking.salon.owner?.mobile ||
-"N/A"}
+            value={
+              booking.salon.partner?.mobile ||
+              booking.salon.owner?.mobile ||
+              "N/A"
+            }
           />
         </InfoCard>
-
-        {/* Service */}
-        <InfoCard
-          title="Service Information"
-          icon={<ContentCut />}
-        >
+        <InfoCard title="Service Information" icon={<ContentCut />}>
           <InfoRow
             icon={<ContentCut />}
             label="Service"
             value={booking.service.name}
           />
-
           <InfoRow
-          icon={<Category />}
+            icon={<Category />}
             label="Category"
             value={booking.service.category}
           />
-
           <InfoRow
-          icon={<Badge />}
+            icon={<Badge />}
             label="Staff"
             value={booking.staff?.name || "N/A"}
           />
-
           <InfoRow
             icon={<AccessTime />}
             label="Duration"
             value={booking.service.duration}
           />
-
           <InfoRow
-          icon={<AttachMoney />}
+            icon={<AttachMoney />}
             label="Price"
             value={`₹${booking.service.price}`}
           />
         </InfoCard>
-
-        {/* Appointment Details */}
         <Box
           sx={{
             gridColumn: "1 / -1",
           }}
         >
-          <InfoCard
-            title="Appointment Details"
-            icon={<CalendarMonth />}
-          >
+          <InfoCard title="Appointment Details" icon={<CalendarMonth />}>
             <Box
               sx={{
                 display: "grid",
@@ -515,10 +445,10 @@ booking.salon.owner?.mobile ||
                 icon={<CalendarMonth />}
                 label="Date"
                 value={new Date(booking.date).toLocaleDateString("en-GB", {
-  day: "2-digit",
-  month: "short",
-  year: "numeric",
-})}
+                  day: "2-digit",
+                  month: "short",
+                  year: "numeric",
+                })}
               />
 
               <AppointmentItem
@@ -529,27 +459,21 @@ booking.salon.owner?.mobile ||
             </Box>
           </InfoCard>
         </Box>
-
         {booking.status === "CANCELLED" && booking.cancelReason && (
-  <Box
-    sx={{
-      gridColumn: "1 / -1",
-    }}
-  >
-    <InfoCard
-      title="Cancel Reason"
-      icon={<CheckCircle />}
-    >
-      <InfoRow
-        icon={<CheckCircle />}
-        label="Reason"
-        value={booking.cancelReason}
-      />
-    </InfoCard>
-  </Box>
-)}
-
-        {/* Booking Timeline */}
+          <Box
+            sx={{
+              gridColumn: "1 / -1",
+            }}
+          >
+            <InfoCard title="Cancel Reason" icon={<CheckCircle />}>
+              <InfoRow
+                icon={<CheckCircle />}
+                label="Reason"
+                value={booking.cancelReason}
+              />
+            </InfoCard>
+          </Box>
+        )}
         <Box
           sx={{
             gridColumn: "1 / -1",
@@ -559,8 +483,7 @@ booking.salon.owner?.mobile ||
             sx={{
               borderRadius: 3,
               border: "1px solid #ECEAF1",
-              boxShadow:
-                "0 3px 15px rgba(31,25,48,0.04)",
+              boxShadow: "0 3px 15px rgba(31,25,48,0.04)",
             }}
           >
             <Box sx={{ p: 2.8 }}>
@@ -574,82 +497,79 @@ booking.salon.owner?.mobile ||
               >
                 Booking Timeline
               </Typography>
-
               <Divider sx={{ mb: 3 }} />
-
-<TimelineItem
-  title="Booking Created"
-  date={formatTimelineDate(booking.createdAt)}
-  completed
-/>
-
-<TimelineItem
-  title="Payment Completed"
-  date={
-    booking.payment?.status?.toUpperCase() === "COMPLETED"
-      ? formatTimelineDate(booking.payment.createdAt)
-      : "Payment not completed"
-  }
-  completed={
-    booking.payment?.status?.toUpperCase() === "COMPLETED"
-  }
-/>
-
-{booking.status === "CANCELLED" ? (
-  <TimelineItem
-    title="Booking Cancelled"
-    date={
-      booking.cancelledAt
-        ? formatTimelineDate(booking.cancelledAt)
-        : "Cancellation time not available"
-    }
-    completed
-    last
-  />
-) : (
-  <>
-    <TimelineItem
-      title={
-        ["ACCEPTED", "COMPLETED"].includes(
-          booking.status?.toUpperCase()
-        )
-          ? "Booking Confirmed"
-          : "Booking Pending"
-      }
-      date={
-        booking.acceptedAt
-          ? formatTimelineDate(booking.acceptedAt)
-          : "Waiting for confirmation"
-      }
-      completed={["ACCEPTED", "COMPLETED"].includes(
-        booking.status?.toUpperCase()
-      )}
-    />
-
-    <TimelineItem
-      title="Appointment"
-      date={`${new Date(booking.date).toLocaleDateString("en-GB", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-      })} • ${booking.time || "N/A"}`}
-      completed={booking.status?.toUpperCase() === "COMPLETED"}
-      current={["PENDING", "ACCEPTED"].includes(
-        booking.status?.toUpperCase()
-      )}
-     last={booking.status?.toUpperCase() !== "COMPLETED"}
-    />
-
-    {booking.status?.toUpperCase() === "COMPLETED" && (
-      <TimelineItem
-        title="Booking Completed"
-        date="Appointment completed"
-        completed
-        last
-      />
-    )}
-  </>
-)}
+              <TimelineItem
+                title="Booking Created"
+                date={formatTimelineDate(booking.createdAt)}
+                completed
+              />
+              <TimelineItem
+                title="Payment Completed"
+                date={
+                  booking.payment?.status?.toUpperCase() === "COMPLETED"
+                    ? formatTimelineDate(booking.payment.createdAt)
+                    : "Payment not completed"
+                }
+                completed={
+                  booking.payment?.status?.toUpperCase() === "COMPLETED"
+                }
+              />
+              {booking.status === "CANCELLED" ? (
+                <TimelineItem
+                  title="Booking Cancelled"
+                  date={
+                    booking.cancelledAt
+                      ? formatTimelineDate(booking.cancelledAt)
+                      : "Cancellation time not available"
+                  }
+                  completed
+                  last
+                />
+              ) : (
+                <>
+                  <TimelineItem
+                    title={
+                      ["ACCEPTED", "COMPLETED"].includes(
+                        booking.status?.toUpperCase(),
+                      )
+                        ? "Booking Confirmed"
+                        : "Booking Pending"
+                    }
+                    date={
+                      booking.acceptedAt
+                        ? formatTimelineDate(booking.acceptedAt)
+                        : "Waiting for confirmation"
+                    }
+                    completed={["ACCEPTED", "COMPLETED"].includes(
+                      booking.status?.toUpperCase(),
+                    )}
+                  />
+                  <TimelineItem
+                    title="Appointment"
+                    date={`${new Date(booking.date).toLocaleDateString(
+                      "en-GB",
+                      {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                      },
+                    )} • ${booking.time || "N/A"}`}
+                    completed={booking.status?.toUpperCase() === "COMPLETED"}
+                    current={["PENDING", "ACCEPTED"].includes(
+                      booking.status?.toUpperCase(),
+                    )}
+                    last={booking.status?.toUpperCase() !== "COMPLETED"}
+                  />
+                  {booking.status?.toUpperCase() === "COMPLETED" && (
+                    <TimelineItem
+                      title="Booking Completed"
+                      date="Appointment completed"
+                      completed
+                      last
+                    />
+                  )}
+                </>
+              )}
             </Box>
           </Card>
         </Box>
@@ -657,11 +577,6 @@ booking.salon.owner?.mobile ||
     </Box>
   );
 }
-
-/* ============================
-   INFO CARD
-============================ */
-
 function InfoCard({ title, icon, children }) {
   return (
     <Card
@@ -695,7 +610,6 @@ function InfoCard({ title, icon, children }) {
           >
             {icon}
           </Box>
-
           <Typography
             sx={{
               fontSize: 17,
@@ -706,19 +620,12 @@ function InfoCard({ title, icon, children }) {
             {title}
           </Typography>
         </Box>
-
         <Divider sx={{ mb: 1.5 }} />
-
         {children}
       </Box>
     </Card>
   );
 }
-
-/* ============================
-   INFO ROW
-============================ */
-
 function InfoRow({ icon, label, value }) {
   return (
     <Box
@@ -747,7 +654,6 @@ function InfoRow({ icon, label, value }) {
           {icon}
         </Box>
       )}
-
       <Box sx={{ minWidth: 0 }}>
         <Typography
           sx={{
@@ -757,7 +663,6 @@ function InfoRow({ icon, label, value }) {
         >
           {label}
         </Typography>
-
         <Typography
           sx={{
             fontSize: 13,
@@ -773,11 +678,6 @@ function InfoRow({ icon, label, value }) {
     </Box>
   );
 }
-
-/* ============================
-   SUMMARY CARD
-============================ */
-
 function SummaryCard({ icon, title, value }) {
   return (
     <Card
@@ -805,7 +705,6 @@ function SummaryCard({ icon, title, value }) {
           >
             {title}
           </Typography>
-
           <Typography
             sx={{
               fontSize: 20,
@@ -818,7 +717,6 @@ function SummaryCard({ icon, title, value }) {
             {value}
           </Typography>
         </Box>
-
         <Box
           sx={{
             width: 44,
@@ -838,11 +736,6 @@ function SummaryCard({ icon, title, value }) {
     </Card>
   );
 }
-
-/* ============================
-   APPOINTMENT ITEM
-============================ */
-
 function AppointmentItem({ icon, label, value }) {
   return (
     <Box
@@ -869,7 +762,6 @@ function AppointmentItem({ icon, label, value }) {
       >
         {icon}
       </Box>
-
       <Box>
         <Typography
           sx={{
@@ -879,7 +771,6 @@ function AppointmentItem({ icon, label, value }) {
         >
           {label}
         </Typography>
-
         <Typography
           sx={{
             fontSize: 14,
@@ -894,18 +785,7 @@ function AppointmentItem({ icon, label, value }) {
     </Box>
   );
 }
-
-/* ============================
-   TIMELINE
-============================ */
-
-function TimelineItem({
-  title,
-  date,
-  completed,
-  current,
-  last,
-}) {
+function TimelineItem({ title, date, completed, current, last }) {
   return (
     <Box
       sx={{
@@ -923,23 +803,17 @@ function TimelineItem({
             top: 24,
             width: 2,
             height: "calc(100% - 10px)",
-            backgroundColor: completed
-              ? "#D8D0F2"
-              : "#ECEAF1",
+            backgroundColor: completed ? "#D8D0F2" : "#ECEAF1",
           }}
         />
       )}
-
       <Box
         sx={{
           width: 24,
           height: 24,
           minWidth: 24,
           borderRadius: "50%",
-          backgroundColor:
-            completed || current
-              ? "#5B3CC4"
-              : "#ECEAF1",
+          backgroundColor: completed || current ? "#5B3CC4" : "#ECEAF1",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -955,7 +829,6 @@ function TimelineItem({
           />
         )}
       </Box>
-
       <Box>
         <Typography
           sx={{
@@ -966,7 +839,6 @@ function TimelineItem({
         >
           {title}
         </Typography>
-
         <Typography
           sx={{
             fontSize: 12,

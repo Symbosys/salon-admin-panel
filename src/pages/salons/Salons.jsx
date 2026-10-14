@@ -40,9 +40,11 @@ const salonsPerPage = 10;
       setLoading(true);
       setError("");
 
-      const response = await fetch(
-        `${API_URL}/api/admin/salons`
-      );
+      const response = await fetch(`${API_URL}/api/admin/salons`, {
+  headers: {
+    Authorization: `Bearer ${localStorage.getItem("adminToken")}`,
+  },
+});
 
       if (!response.ok) {
         throw new Error("Failed to fetch salons");

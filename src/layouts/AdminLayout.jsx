@@ -9,12 +9,11 @@ import {
   ListItemText,
   Typography,
   Badge,
-Popover,
-CircularProgress,
+  Popover,
+  CircularProgress,
 } from "@mui/material";
-
 import {
-CurrencyExchange,
+  CurrencyExchange,
   BarChart,
   CalendarMonth,
   Category,
@@ -27,14 +26,12 @@ CurrencyExchange,
   Person,
   RateReview,
   Store,
-Circle,
+  Circle,
 } from "@mui/icons-material";
-
 import { useEffect, useState } from "react";
 import { listenForAdminForegroundNotifications } from "../services/notifications";
 import { useLocation, useNavigate } from "react-router-dom";
 import { API_URL } from "../constants/api";
-
 const menuItems = [
   {
     label: "Dashboard",
@@ -42,20 +39,20 @@ const menuItems = [
     icon: <Dashboard />,
   },
   {
-  label: "Customers",
-  path: "/customers",
-  icon: <People />,
-},
-{
-  label: "Partners",
-  path: "/partners",
-  icon: <Person />,
-},
-{
-  label: "Salons",
-  path: "/salons",
-  icon: <Store />,
-},
+    label: "Customers",
+    path: "/customers",
+    icon: <People />,
+  },
+  {
+    label: "Partners",
+    path: "/partners",
+    icon: <Person />,
+  },
+  {
+    label: "Salons",
+    path: "/salons",
+    icon: <Store />,
+  },
   {
     label: "Bookings",
     path: "/bookings",
@@ -71,11 +68,11 @@ const menuItems = [
     path: "/payments",
     icon: <Payments />,
   },
- {
-  label: "Refunds",
-  path: "/refunds",
-  icon: <CurrencyExchange />,
-},
+  {
+    label: "Refunds",
+    path: "/refunds",
+    icon: <CurrencyExchange />,
+  },
   {
     label: "Reviews / Complaints",
     path: "/reviews",
@@ -92,153 +89,117 @@ const menuItems = [
     icon: <BarChart />,
   },
 ];
-
 const SIDEBAR_WIDTH = 260;
-
 export default function AdminLayout({ children }) {
   const navigate = useNavigate();
   const location = useLocation();
-
   const [mobileMenu, setMobileMenu] = useState(false);
-
   const [notificationAnchor, setNotificationAnchor] = useState(null);
-const [notifications, setNotifications] = useState([]);
-const [notificationsLoading, setNotificationsLoading] = useState(false);
-
-const adminString = localStorage.getItem("admin");
-const adminId = adminString ? Number(JSON.parse(adminString).id) : 0;
-
-const unreadCount = notifications.filter(
-  (notification) => !notification.isRead
-).length;
-
-const notificationPopupOpen = Boolean(notificationAnchor);
-
-const loadNotifications = async () => {
-  if (!adminId) return;
-
-  setNotificationsLoading(true);
-
-  try {
-    const response = await fetch(
-      `${API_URL}/api/admin/notifications?adminId=${adminId}`
-    );
-
-    if (!response.ok) {
-      throw new Error("Failed to fetch notifications");
-    }
-
-    const data = await response.json();
-    
-setNotifications(
-  Array.isArray(data)
-    ? data.filter((notification) => {
-        const title = (notification.title || "").toLowerCase();
-
-        return (
-          title.includes("new partner registration") ||
-          title.includes("partner verification resubmitted")
-        );
-      })
-    : []
-);
-
-  } catch (error) {
-    console.error("Load notifications error:", error);
-  } finally {
-    setNotificationsLoading(false);
-  }
-};
-
-const handleNotificationClick = async (notification) => {
-  try {
-    if (!notification.isRead) {
+  const [notifications, setNotifications] = useState([]);
+  const [notificationsLoading, setNotificationsLoading] = useState(false);
+  const adminString = localStorage.getItem("admin");
+  const adminId = adminString ? Number(JSON.parse(adminString).id) : 0;
+  const unreadCount = notifications.filter(
+    (notification) => !notification.isRead,
+  ).length;
+  const notificationPopupOpen = Boolean(notificationAnchor);
+  const loadNotifications = async () => {
+    if (!adminId) return;
+    setNotificationsLoading(true);
+    try {
       const response = await fetch(
-        `${API_URL}/api/admin/notifications/${notification.id}/status`,
-        {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ isRead: true }),
-        }
+        `${API_URL}/api/admin/notifications?adminId=${adminId}`,
       );
-
       if (!response.ok) {
-        throw new Error("Failed to mark notification as read");
+        throw new Error("Failed to fetch notifications");
       }
-
-      setNotifications((previous) =>
-        previous.map((item) =>
-          item.id === notification.id
-            ? { ...item, isRead: true }
-            : item
-        )
+      const data = await response.json();
+      setNotifications(
+        Array.isArray(data)
+          ? data.filter((notification) => {
+              const title = (notification.title || "").toLowerCase();
+              return (
+                title.includes("new partner registration") ||
+                title.includes("partner verification resubmitted")
+              );
+            })
+          : [],
       );
+    } catch (error) {
+      console.error("Load notifications error:", error);
+    } finally {
+      setNotificationsLoading(false);
     }
-  } catch (error) {
-    console.error("Read notification error:", error);
-  }
-
-  setNotificationAnchor(null);
-
-  
-const title = (notification.title || "").toLowerCase();
-
-if (
-  title.includes("new partner registration") ||
-  title.includes("partner verification resubmitted")
-) {
-  navigate("/salons");
-} else {
-  navigate("/notifications");
-}
-
-};
-
-
-useEffect(() => {
-  loadNotifications();
-}, []);
-
-
-  useEffect(() => {
-  let mounted = true;
-  let unsubscribe;
-
-  listenForAdminForegroundNotifications((title, body) => {
+  };
+  const handleNotificationClick = async (notification) => {
+    try {
+      if (!notification.isRead) {
+        const response = await fetch(
+          `${API_URL}/api/admin/notifications/${notification.id}/status`,
+          {
+            method: "PATCH",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ isRead: true }),
+          },
+        );
+        if (!response.ok) {
+          throw new Error("Failed to mark notification as read");
+        }
+        setNotifications((previous) =>
+          previous.map((item) =>
+            item.id === notification.id ? { ...item, isRead: true } : item,
+          ),
+        );
+      }
+    } catch (error) {
+      console.error("Read notification error:", error);
+    }
+    setNotificationAnchor(null);
+    const title = (notification.title || "").toLowerCase();
     if (
-      "Notification" in window &&
-      Notification.permission === "granted"
+      title.includes("new partner registration") ||
+      title.includes("partner verification resubmitted")
     ) {
-      new Notification(title, {
-        body,
-        icon: "/favicon.ico",
-      });
+      navigate("/salons");
+    } else {
+      navigate("/notifications");
     }
-  })
-    .then((cleanup) => {
-      if (mounted) {
-        unsubscribe = cleanup;
-      } else {
-        cleanup();
+  };
+  useEffect(() => {
+    loadNotifications();
+  }, []);
+  useEffect(() => {
+    let mounted = true;
+    let unsubscribe;
+    listenForAdminForegroundNotifications((title, body) => {
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification(title, {
+          body,
+          icon: "/favicon.ico",
+        });
       }
     })
-    .catch((error) => {
-      console.error("Admin foreground notification error:", error);
-    });
-
-  return () => {
-    mounted = false;
-    unsubscribe?.();
-  };
-}, []);
-
+      .then((cleanup) => {
+        if (mounted) {
+          unsubscribe = cleanup;
+        } else {
+          cleanup();
+        }
+      })
+      .catch((error) => {
+        console.error("Admin foreground notification error:", error);
+      });
+    return () => {
+      mounted = false;
+      unsubscribe?.();
+    };
+  }, []);
   const handleNavigate = (path) => {
     navigate(path);
     setMobileMenu(false);
   };
-
   const SidebarContent = () => (
     <Box
       sx={{
@@ -248,7 +209,6 @@ useEffect(() => {
         backgroundColor: "#FFFFFF",
       }}
     >
-      {/* Logo */}
       <Box
         sx={{
           height: 82,
@@ -272,7 +232,6 @@ useEffect(() => {
         >
           <Store sx={{ color: "#fff", fontSize: 22 }} />
         </Box>
-
         <Box>
           <Typography
             sx={{
@@ -284,7 +243,6 @@ useEffect(() => {
           >
             Salon Admin
           </Typography>
-
           <Typography
             sx={{
               fontSize: 11,
@@ -296,10 +254,7 @@ useEffect(() => {
           </Typography>
         </Box>
       </Box>
-
       <Divider />
-
-      {/* Menu */}
       <Box
         sx={{
           flex: 1,
@@ -321,11 +276,9 @@ useEffect(() => {
         >
           MAIN MENU
         </Typography>
-
         <List disablePadding>
           {menuItems.map((item) => {
             const active = location.pathname === item.path;
-
             return (
               <ListItemButton
                 key={item.path}
@@ -335,17 +288,10 @@ useEffect(() => {
                   borderRadius: 2,
                   mb: 0.5,
                   px: 1.2,
-
                   color: active ? "#5B3CC4" : "#625D6E",
-
-                  backgroundColor: active
-                    ? "#F0EBFF"
-                    : "transparent",
-
+                  backgroundColor: active ? "#F0EBFF" : "transparent",
                   "&:hover": {
-                    backgroundColor: active
-                      ? "#F0EBFF"
-                      : "#F7F5FB",
+                    backgroundColor: active ? "#F0EBFF" : "#F7F5FB",
                   },
                 }}
               >
@@ -357,7 +303,6 @@ useEffect(() => {
                 >
                   {item.icon}
                 </ListItemIcon>
-
                 <ListItemText
                   primary={item.label}
                   primaryTypographyProps={{
@@ -370,10 +315,7 @@ useEffect(() => {
           })}
         </List>
       </Box>
-
       <Divider />
-
-      {/* Admin */}
       <Box
         sx={{
           p: 1.5,
@@ -395,7 +337,6 @@ useEffect(() => {
         >
           A
         </Avatar>
-
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <Typography
             sx={{
@@ -406,7 +347,6 @@ useEffect(() => {
           >
             Administrator
           </Typography>
-
           <Typography
             sx={{
               fontSize: 11,
@@ -416,68 +356,56 @@ useEffect(() => {
             Super Admin
           </Typography>
         </Box>
-
         <IconButton
-  size="small"
-  onClick={() => {
-    localStorage.removeItem("admin");
-    localStorage.removeItem("adminLoggedIn");
-
-    navigate("/login", { replace: true });
-  }}
->
-  <Logout
-    sx={{
-      fontSize: 19,
-      color: "#777180",
-    }}
-  />
-</IconButton>
+          size="small"
+          onClick={() => {
+            localStorage.removeItem("admin");
+            localStorage.removeItem("adminLoggedIn");
+            navigate("/login", { replace: true });
+          }}
+        >
+          <Logout
+            sx={{
+              fontSize: 19,
+              color: "#777180",
+            }}
+          />
+        </IconButton>
       </Box>
     </Box>
   );
-
   return (
-   <Box
-  sx={{
-    width: "100%",
-    maxWidth: "100vw",
-    minHeight: "100vh",
-    display: "grid",
-
-    gridTemplateColumns: {
-      xs: "1fr",
-      md: `${SIDEBAR_WIDTH}px minmax(0, 1fr)`,
-    },
-
-    backgroundColor: "#F7F8FC",
-    overflowX: "hidden",
-  }}
->
-      {/* DESKTOP SIDEBAR */}
+    <Box
+      sx={{
+        width: "100%",
+        maxWidth: "100vw",
+        minHeight: "100vh",
+        display: "grid",
+        gridTemplateColumns: {
+          xs: "1fr",
+          md: `${SIDEBAR_WIDTH}px minmax(0, 1fr)`,
+        },
+        backgroundColor: "#F7F8FC",
+        overflowX: "hidden",
+      }}
+    >
       <Box
         sx={{
           display: {
             xs: "none",
             md: "block",
           },
-
           position: "fixed",
           top: 0,
           left: 0,
           bottom: 0,
-
           width: `${SIDEBAR_WIDTH}px`,
-
           borderRight: "1px solid #ECEAF1",
-
           zIndex: 1200,
         }}
       >
         <SidebarContent />
       </Box>
-
-      {/* MOBILE SIDEBAR */}
       {mobileMenu && (
         <>
           <Box
@@ -489,7 +417,6 @@ useEffect(() => {
               zIndex: 1300,
             }}
           />
-
           <Box
             sx={{
               position: "fixed",
@@ -505,48 +432,38 @@ useEffect(() => {
           </Box>
         </>
       )}
-
-      {/* MAIN AREA */}
       <Box
-  sx={{
-    gridColumn: {
-      xs: "1",
-      md: "2",
-    },
-
-    minWidth: 0,
-    width: "100%",
-    maxWidth: "100%",
-    minHeight: "100vh",
-
-    display: "flex",
-    flexDirection: "column",
-
-    overflowX: "hidden",
-  }}
->
-        {/* HEADER */}
+        sx={{
+          gridColumn: {
+            xs: "1",
+            md: "2",
+          },
+          minWidth: 0,
+          width: "100%",
+          maxWidth: "100%",
+          minHeight: "100vh",
+          display: "flex",
+          flexDirection: "column",
+          overflowX: "hidden",
+        }}
+      >
         <Box
           component="header"
           sx={{
             height: 76,
             width: "100%",
             flexShrink: 0,
-
             display: "flex",
             alignItems: "center",
-
             px: {
               xs: 2,
               sm: 3,
               md: 4,
             },
-
             backgroundColor: "#FFFFFF",
             borderBottom: "1px solid #ECEAF1",
           }}
         >
-          {/* Mobile Menu */}
           <IconButton
             onClick={() => setMobileMenu(true)}
             sx={{
@@ -559,7 +476,6 @@ useEffect(() => {
           >
             <Menu />
           </IconButton>
-
           <Box sx={{ flex: 1 }}>
             <Typography
               sx={{
@@ -570,7 +486,6 @@ useEffect(() => {
             >
               Admin Panel
             </Typography>
-
             <Typography
               sx={{
                 fontSize: 11,
@@ -581,135 +496,130 @@ useEffect(() => {
               Salon management system
             </Typography>
           </Box>
-
           <IconButton
-  onClick={(event) => {
-    setNotificationAnchor(event.currentTarget);
-    loadNotifications();
-  }}
-  aria-label="Open notifications"
->
-  <Badge badgeContent={unreadCount} color="error" max={99}>
-    <Notifications
-      sx={{
-        fontSize: 23,
-        color: "#625D6E",
-      }}
-    />
-  </Badge>
-</IconButton>
-
-<Popover
-  open={notificationPopupOpen}
-  anchorEl={notificationAnchor}
-  onClose={() => setNotificationAnchor(null)}
-  anchorOrigin={{
-    vertical: "bottom",
-    horizontal: "right",
-  }}
-  transformOrigin={{
-    vertical: "top",
-    horizontal: "right",
-  }}
-  slotProps={{
-    paper: {
-      sx: {
-        width: { xs: 320, sm: 380 },
-        maxWidth: "calc(100vw - 24px)",
-        maxHeight: 460,
-        borderRadius: 3,
-        mt: 1,
-        boxShadow: "0 8px 30px rgba(0,0,0,0.12)",
-      },
-    },
-  }}
->
-  <Box sx={{ p: 2, borderBottom: "1px solid #ECEAF1" }}>
-    <Typography sx={{ fontSize: 16, fontWeight: 700 }}>
-      Notifications
-    </Typography>
-
-    <Typography sx={{ fontSize: 12, color: "#8A8497", mt: 0.5 }}>
-      {unreadCount} unread notifications
-    </Typography>
-  </Box>
-
-  {notificationsLoading ? (
-    <Box sx={{ display: "flex", justifyContent: "center", p: 4 }}>
-      <CircularProgress size={24} />
-    </Box>
-  ) : notifications.length === 0 ? (
-    <Box sx={{ p: 4, textAlign: "center" }}>
-      <Notifications sx={{ fontSize: 34, color: "#B8B2C5" }} />
-      <Typography sx={{ mt: 1, fontSize: 13, color: "#777180" }}>
-        No notifications yet
-      </Typography>
-    </Box>
-  ) : (
-    <List disablePadding sx={{ maxHeight: 350, overflowY: "auto" }}>
-      {notifications.map((notification) => (
-        <ListItemButton
-          key={notification.id}
-          onClick={() => handleNotificationClick(notification)}
-          sx={{
-            alignItems: "flex-start",
-            gap: 1.2,
-            py: 1.5,
-            px: 2,
-            backgroundColor: notification.isRead ? "#FFFFFF" : "#F3F0FF",
-            borderBottom: "1px solid #F0EDF5",
-          }}
-        >
-          <ListItemIcon sx={{ minWidth: 22, mt: 0.3 }}>
-            {notification.isRead ? (
-              <Circle sx={{ fontSize: 10, color: "#B8B2C5" }} />
-            ) : (
-              <Circle sx={{ fontSize: 10, color: "#6C3EF4" }} />
-            )}
-          </ListItemIcon>
-
-          <ListItemText
-            primary={notification.title}
-            secondary={
-              <>
-                <Typography
-                  component="span"
-                  sx={{
-                    display: "block",
-                    fontSize: 12,
-                    color: "#625D6E",
-                    mt: 0.5,
-                  }}
-                >
-                  {notification.message}
-                </Typography>
-
-                <Typography
-                  component="span"
-                  sx={{
-                    display: "block",
-                    fontSize: 11,
-                    color: "#8A8497",
-                    mt: 0.7,
-                  }}
-                >
-                  {notification.isRead ? "Read" : "Unread"} ·{" "}
-                  {new Date(notification.createdAt).toLocaleString()}
-                </Typography>
-              </>
-            }
-            primaryTypographyProps={{
-              fontSize: 13,
-              fontWeight: notification.isRead ? 500 : 700,
-              color: "#282331",
+            onClick={(event) => {
+              setNotificationAnchor(event.currentTarget);
+              loadNotifications();
             }}
-          />
-        </ListItemButton>
-      ))}
-    </List>
-  )}
-</Popover>
-
+            aria-label="Open notifications"
+          >
+            <Badge badgeContent={unreadCount} color="error" max={99}>
+              <Notifications
+                sx={{
+                  fontSize: 23,
+                  color: "#625D6E",
+                }}
+              />
+            </Badge>
+          </IconButton>
+          <Popover
+            open={notificationPopupOpen}
+            anchorEl={notificationAnchor}
+            onClose={() => setNotificationAnchor(null)}
+            anchorOrigin={{
+              vertical: "bottom",
+              horizontal: "right",
+            }}
+            transformOrigin={{
+              vertical: "top",
+              horizontal: "right",
+            }}
+            slotProps={{
+              paper: {
+                sx: {
+                  width: { xs: 320, sm: 380 },
+                  maxWidth: "calc(100vw - 24px)",
+                  maxHeight: 460,
+                  borderRadius: 3,
+                  mt: 1,
+                  boxShadow: "0 8px 30px rgba(0,0,0,0.12)",
+                },
+              },
+            }}
+          >
+            <Box sx={{ p: 2, borderBottom: "1px solid #ECEAF1" }}>
+              <Typography sx={{ fontSize: 16, fontWeight: 700 }}>
+                Notifications
+              </Typography>
+              <Typography sx={{ fontSize: 12, color: "#8A8497", mt: 0.5 }}>
+                {unreadCount} unread notifications
+              </Typography>
+            </Box>
+            {notificationsLoading ? (
+              <Box sx={{ display: "flex", justifyContent: "center", p: 4 }}>
+                <CircularProgress size={24} />
+              </Box>
+            ) : notifications.length === 0 ? (
+              <Box sx={{ p: 4, textAlign: "center" }}>
+                <Notifications sx={{ fontSize: 34, color: "#B8B2C5" }} />
+                <Typography sx={{ mt: 1, fontSize: 13, color: "#777180" }}>
+                  No notifications yet
+                </Typography>
+              </Box>
+            ) : (
+              <List disablePadding sx={{ maxHeight: 350, overflowY: "auto" }}>
+                {notifications.map((notification) => (
+                  <ListItemButton
+                    key={notification.id}
+                    onClick={() => handleNotificationClick(notification)}
+                    sx={{
+                      alignItems: "flex-start",
+                      gap: 1.2,
+                      py: 1.5,
+                      px: 2,
+                      backgroundColor: notification.isRead
+                        ? "#FFFFFF"
+                        : "#F3F0FF",
+                      borderBottom: "1px solid #F0EDF5",
+                    }}
+                  >
+                    <ListItemIcon sx={{ minWidth: 22, mt: 0.3 }}>
+                      {notification.isRead ? (
+                        <Circle sx={{ fontSize: 10, color: "#B8B2C5" }} />
+                      ) : (
+                        <Circle sx={{ fontSize: 10, color: "#6C3EF4" }} />
+                      )}
+                    </ListItemIcon>
+                    <ListItemText
+                      primary={notification.title}
+                      secondary={
+                        <>
+                          <Typography
+                            component="span"
+                            sx={{
+                              display: "block",
+                              fontSize: 12,
+                              color: "#625D6E",
+                              mt: 0.5,
+                            }}
+                          >
+                            {notification.message}
+                          </Typography>
+                          <Typography
+                            component="span"
+                            sx={{
+                              display: "block",
+                              fontSize: 11,
+                              color: "#8A8497",
+                              mt: 0.7,
+                            }}
+                          >
+                            {notification.isRead ? "Read" : "Unread"} ·{" "}
+                            {new Date(notification.createdAt).toLocaleString()}
+                          </Typography>
+                        </>
+                      }
+                      primaryTypographyProps={{
+                        fontSize: 13,
+                        fontWeight: notification.isRead ? 500 : 700,
+                        color: "#282331",
+                      }}
+                    />
+                  </ListItemButton>
+                ))}
+              </List>
+            )}
+          </Popover>
           <Avatar
             sx={{
               ml: 1,
@@ -723,20 +633,16 @@ useEffect(() => {
             A
           </Avatar>
         </Box>
-
-        {/* CONTENT */}
         <Box
           sx={{
             width: "100%",
             minWidth: 0,
             flex: 1,
-
             p: {
               xs: 2,
               sm: 2.5,
               md: 3.5,
             },
-
             overflowX: "hidden",
           }}
         >
