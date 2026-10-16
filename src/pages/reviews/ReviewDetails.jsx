@@ -1,11 +1,4 @@
-import {
-  Box,
-  Card,
-  Typography,
-  Button,
-  IconButton,
-} from "@mui/material";
-
+import { Box, Card, Typography, Button, IconButton } from "@mui/material";
 import {
   ArrowBack,
   Star,
@@ -13,32 +6,22 @@ import {
   Store,
   RateReview,
 } from "@mui/icons-material";
-
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-
 import { API_URL } from "../../constants/api";
-
 export default function ReviewDetails() {
   const navigate = useNavigate();
   const { id } = useParams();
-
   const [review, setReview] = useState(null);
   const [loading, setLoading] = useState(true);
-
   useEffect(() => {
     const fetchReview = async () => {
       try {
-        const response = await fetch(
-          `${API_URL}/api/admin/reviews/${id}`
-        );
-
+        const response = await fetch(`${API_URL}/api/admin/reviews/${id}`);
         if (!response.ok) {
           throw new Error("Failed to fetch review");
         }
-
         const data = await response.json();
-
         setReview(data);
       } catch (error) {
         console.error("Review details fetch error:", error);
@@ -47,15 +30,12 @@ export default function ReviewDetails() {
         setLoading(false);
       }
     };
-
     if (id) {
       fetchReview();
     }
   }, [id]);
-
   const formatDate = (value) => {
     if (!value) return "-";
-
     return new Date(value).toLocaleDateString("en-IN", {
       timeZone: "Asia/Kolkata",
       day: "2-digit",
@@ -63,7 +43,6 @@ export default function ReviewDetails() {
       year: "numeric",
     });
   };
-
   if (loading) {
     return (
       <Box
@@ -86,7 +65,6 @@ export default function ReviewDetails() {
       </Box>
     );
   }
-
   if (!review) {
     return (
       <Box
@@ -109,7 +87,6 @@ export default function ReviewDetails() {
         >
           Review not found
         </Typography>
-
         <Button
           variant="outlined"
           onClick={() => navigate("/reviews")}
@@ -123,7 +100,6 @@ export default function ReviewDetails() {
       </Box>
     );
   }
-
   return (
     <Box
       sx={{
@@ -131,8 +107,6 @@ export default function ReviewDetails() {
         minWidth: 0,
       }}
     >
-      {/* ================= PAGE HEADER ================= */}
-
       <Box
         sx={{
           display: "flex",
@@ -151,8 +125,6 @@ export default function ReviewDetails() {
               gap: 2,
             }}
           >
-            {/* Back Button */}
-
             <IconButton
               onClick={() => navigate("/reviews")}
               sx={{
@@ -163,8 +135,7 @@ export default function ReviewDetails() {
                 border: "1px solid #E6E1F2",
                 backgroundColor: "#FFFFFF",
                 color: "#5B3CC4",
-                boxShadow:
-                  "0 2px 8px rgba(31,25,48,0.06)",
+                boxShadow: "0 2px 8px rgba(31,25,48,0.06)",
                 "&:hover": {
                   backgroundColor: "#F5F1FF",
                   borderColor: "#D8CFF2",
@@ -173,7 +144,6 @@ export default function ReviewDetails() {
             >
               <ArrowBack sx={{ fontSize: 21 }} />
             </IconButton>
-
             <Typography
               sx={{
                 fontSize: { xs: 24, md: 30 },
@@ -184,7 +154,6 @@ export default function ReviewDetails() {
               Review Details
             </Typography>
           </Box>
-
           <Typography
             sx={{
               fontSize: 13,
@@ -197,16 +166,12 @@ export default function ReviewDetails() {
           </Typography>
         </Box>
       </Box>
-
-      {/* ================= REVIEW HEADER ================= */}
-
       <Card
         sx={{
           p: { xs: 2, md: 3 },
           borderRadius: 3,
           border: "1px solid #ECEAF1",
-          boxShadow:
-            "0 3px 15px rgba(31,25,48,0.04)",
+          boxShadow: "0 3px 15px rgba(31,25,48,0.04)",
           mb: 2.5,
         }}
       >
@@ -248,7 +213,6 @@ export default function ReviewDetails() {
                 }}
               />
             </Box>
-
             <Box>
               <Typography
                 sx={{
@@ -262,7 +226,6 @@ export default function ReviewDetails() {
               >
                 {review.customer?.name || "Customer"}
               </Typography>
-
               <Typography
                 sx={{
                   fontSize: 14,
@@ -283,7 +246,6 @@ export default function ReviewDetails() {
               </Typography>
             </Box>
           </Box>
-
           <Box
             sx={{
               display: "flex",
@@ -296,19 +258,13 @@ export default function ReviewDetails() {
                 key={star}
                 sx={{
                   fontSize: 23,
-                  color:
-                    star <= Number(review.rating)
-                      ? "#F4B400"
-                      : "#DDD9E5",
+                  color: star <= Number(review.rating) ? "#F4B400" : "#DDD9E5",
                 }}
               />
             ))}
           </Box>
         </Box>
       </Card>
-
-      {/* ================= MAIN CONTENT ================= */}
-
       <Box
         sx={{
           display: "grid",
@@ -319,15 +275,12 @@ export default function ReviewDetails() {
           gap: 2.5,
         }}
       >
-        {/* ================= CUSTOMER INFORMATION ================= */}
-
         <Card
           sx={{
             p: { xs: 2, md: 3 },
             borderRadius: 3,
             border: "1px solid #ECEAF1",
-            boxShadow:
-              "0 3px 15px rgba(31,25,48,0.04)",
+            boxShadow: "0 3px 15px rgba(31,25,48,0.04)",
           }}
         >
           <Box
@@ -356,7 +309,6 @@ export default function ReviewDetails() {
                 }}
               />
             </Box>
-
             <Typography
               sx={{
                 fontSize: 17,
@@ -367,7 +319,6 @@ export default function ReviewDetails() {
               Customer Information
             </Typography>
           </Box>
-
           <Box
             sx={{
               height: "1px",
@@ -375,38 +326,24 @@ export default function ReviewDetails() {
               mb: 1,
             }}
           />
-
           <InfoRow
             label="Customer Name"
             value={review.customer?.name || "Customer"}
           />
-
-          <InfoRow
-            label="Customer ID"
-            value={review.customer?.id || "-"}
-          />
-
-          <InfoRow
-            label="Mobile"
-            value={review.customer?.mobile || "-"}
-          />
-
+          <InfoRow label="Customer ID" value={review.customer?.id || "-"} />
+          <InfoRow label="Mobile" value={review.customer?.mobile || "-"} />
           <InfoRow
             label="Review Date"
             value={formatDate(review.createdAt)}
             last
           />
         </Card>
-
-        {/* ================= SALON INFORMATION ================= */}
-
         <Card
           sx={{
             p: { xs: 2, md: 3 },
             borderRadius: 3,
             border: "1px solid #ECEAF1",
-            boxShadow:
-              "0 3px 15px rgba(31,25,48,0.04)",
+            boxShadow: "0 3px 15px rgba(31,25,48,0.04)",
           }}
         >
           <Box
@@ -435,7 +372,6 @@ export default function ReviewDetails() {
                 }}
               />
             </Box>
-
             <Typography
               sx={{
                 fontSize: 17,
@@ -446,7 +382,6 @@ export default function ReviewDetails() {
               Salon Information
             </Typography>
           </Box>
-
           <Box
             sx={{
               height: "1px",
@@ -454,38 +389,24 @@ export default function ReviewDetails() {
               mb: 1,
             }}
           />
-
-          <InfoRow
-            label="Salon Name"
-            value={review.salon?.name || "Salon"}
-          />
-
-          <InfoRow
-            label="Salon ID"
-            value={review.salon?.id || "-"}
-          />
-
+          <InfoRow label="Salon Name" value={review.salon?.name || "Salon"} />
+          <InfoRow label="Salon ID" value={review.salon?.id || "-"} />
           <InfoRow
             label="Booking ID"
             value={review.booking?.bookingId || "-"}
           />
-
           <InfoRow
             label="Review Date"
             value={formatDate(review.createdAt)}
             last
           />
         </Card>
-
-        {/* ================= RATING ================= */}
-
         <Card
           sx={{
             p: { xs: 2, md: 3 },
             borderRadius: 3,
             border: "1px solid #ECEAF1",
-            boxShadow:
-              "0 3px 15px rgba(31,25,48,0.04)",
+            boxShadow: "0 3px 15px rgba(31,25,48,0.04)",
           }}
         >
           <Typography
@@ -498,7 +419,6 @@ export default function ReviewDetails() {
           >
             Rating
           </Typography>
-
           <Box
             sx={{
               height: "1px",
@@ -506,7 +426,6 @@ export default function ReviewDetails() {
               mb: 2.5,
             }}
           />
-
           <Box
             sx={{
               display: "flex",
@@ -520,14 +439,10 @@ export default function ReviewDetails() {
                 key={star}
                 sx={{
                   fontSize: 30,
-                  color:
-                    star <= Number(review.rating)
-                      ? "#F4B400"
-                      : "#DDD9E5",
+                  color: star <= Number(review.rating) ? "#F4B400" : "#DDD9E5",
                 }}
               />
             ))}
-
             <Typography
               sx={{
                 fontSize: 19,
@@ -540,16 +455,12 @@ export default function ReviewDetails() {
             </Typography>
           </Box>
         </Card>
-
-        {/* ================= BOOKING INFORMATION ================= */}
-
         <Card
           sx={{
             p: { xs: 2, md: 3 },
             borderRadius: 3,
             border: "1px solid #ECEAF1",
-            boxShadow:
-              "0 3px 15px rgba(31,25,48,0.04)",
+            boxShadow: "0 3px 15px rgba(31,25,48,0.04)",
           }}
         >
           <Typography
@@ -562,7 +473,6 @@ export default function ReviewDetails() {
           >
             Booking Information
           </Typography>
-
           <Box
             sx={{
               height: "1px",
@@ -570,40 +480,30 @@ export default function ReviewDetails() {
               mb: 1,
             }}
           />
-
           <InfoRow
             label="Booking ID"
             value={review.booking?.bookingId || "-"}
           />
-
           <InfoRow
             label="Booking Status"
             value={review.booking?.status || "-"}
           />
-
           <InfoRow
             label="Booking Date"
-            value={review.booking?.date
-              ? formatDate(review.booking.date)
-              : "-"}
+            value={review.booking?.date ? formatDate(review.booking.date) : "-"}
           />
-
           <InfoRow
             label="Booking Time"
             value={review.booking?.time || "-"}
             last
           />
         </Card>
-
-        {/* ================= CUSTOMER REVIEW ================= */}
-
         <Card
           sx={{
             p: { xs: 2, md: 3 },
             borderRadius: 3,
             border: "1px solid #ECEAF1",
-            boxShadow:
-              "0 3px 15px rgba(31,25,48,0.04)",
+            boxShadow: "0 3px 15px rgba(31,25,48,0.04)",
             gridColumn: {
               xs: "auto",
               lg: "1 / -1",
@@ -620,7 +520,6 @@ export default function ReviewDetails() {
           >
             Customer Review
           </Typography>
-
           <Box
             sx={{
               height: "1px",
@@ -628,7 +527,6 @@ export default function ReviewDetails() {
               mb: 2,
             }}
           />
-
           <Box
             sx={{
               backgroundColor: "#FAF9FC",
@@ -652,12 +550,7 @@ export default function ReviewDetails() {
     </Box>
   );
 }
-
-function InfoRow({
-  label,
-  value,
-  last = false,
-}) {
+function InfoRow({ label, value, last = false }) {
   return (
     <Box
       sx={{
@@ -666,9 +559,7 @@ function InfoRow({
         alignItems: "center",
         gap: 2,
         py: 1.4,
-        borderBottom: last
-          ? "none"
-          : "1px solid #F0EEF4",
+        borderBottom: last ? "none" : "1px solid #F0EEF4",
       }}
     >
       <Typography
@@ -679,7 +570,6 @@ function InfoRow({
       >
         {label}
       </Typography>
-
       <Typography
         component="div"
         sx={{

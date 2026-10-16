@@ -45,15 +45,14 @@ export default function Login() {
       if (!response.ok) {
         throw new Error(data.message || "Invalid email or password");
       }
-      
-if (!data.token) {
-  throw new Error("Login successful, but authentication token was not received");
-}
-
-localStorage.setItem("admin", JSON.stringify(data.admin));
-localStorage.setItem("adminToken", data.token);
-localStorage.setItem("adminLoggedIn", "true");
-
+      if (!data.token) {
+        throw new Error(
+          "Login successful, but authentication token was not received",
+        );
+      }
+      localStorage.setItem("admin", JSON.stringify(data.admin));
+      localStorage.setItem("adminToken", data.token);
+      localStorage.setItem("adminLoggedIn", "true");
       registerAdminForPushNotifications().catch((error) => {
         console.error("Admin push registration failed:", error);
       });

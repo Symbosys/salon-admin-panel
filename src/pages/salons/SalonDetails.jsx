@@ -8,7 +8,6 @@ import {
   Typography,
   IconButton,
 } from "@mui/material";
-
 import {
   ArrowBack,
   CheckCircle,
@@ -20,44 +19,32 @@ import {
   LocationOn,
   Description,
 } from "@mui/icons-material";
-
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { API_URL } from "../../constants/api";
-
 export default function SalonDetails() {
   const navigate = useNavigate();
   const { id } = useParams();
-
   const [salon, setSalon] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-
   useEffect(() => {
     fetchSalon();
   }, [id]);
-
   const fetchSalon = async () => {
     try {
       setLoading(true);
       setError("");
-
-      
-const token = localStorage.getItem("adminToken");
-
-const response = await fetch(`${API_URL}/api/admin/salons/${id}`, {
-  headers: {
-    Authorization: `Bearer ${token}`,
-  },
-});
-
-
+      const token = localStorage.getItem("adminToken");
+      const response = await fetch(`${API_URL}/api/admin/salons/${id}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
       if (!response.ok) {
         throw new Error("Failed to fetch salon");
       }
-
       const data = await response.json();
-
       setSalon(data);
     } catch (error) {
       console.error("Fetch Salon Error:", error);
@@ -66,81 +53,56 @@ const response = await fetch(`${API_URL}/api/admin/salons/${id}`, {
       setLoading(false);
     }
   };
-
   const handleApprove = async () => {
-  try {
-    
-const token = localStorage.getItem("adminToken");
-
-const response = await fetch(
-  `${API_URL}/api/admin/salons/${id}/approve`,
-  {
-    method: "PATCH",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  }
-);
-
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data?.message || "Failed to approve salon");
+    try {
+      const token = localStorage.getItem("adminToken");
+      const response = await fetch(
+        `${API_URL}/api/admin/salons/${id}/approve`,
+        {
+          method: "PATCH",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      );
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data?.message || "Failed to approve salon");
+      }
+      setSalon(data.salon);
+      alert("Salon approved successfully");
+    } catch (error) {
+      console.error("Approve Salon Error:", error);
+      alert("Failed to approve salon");
     }
-
-    setSalon(data.salon);
-
-    alert("Salon approved successfully");
-  } catch (error) {
-    console.error("Approve Salon Error:", error);
-    alert("Failed to approve salon");
-  }
-};
-
-const handleReject = async () => {
-  const rejectionReason = window.prompt(
-    "Enter rejection reason:"
-  );
-
-  if (!rejectionReason || !rejectionReason.trim()) {
-    return;
-  }
-
-  try {
-    const response = await fetch(
-      `${API_URL}/api/admin/salons/${id}/reject`,
-      {
+  };
+  const handleReject = async () => {
+    const rejectionReason = window.prompt("Enter rejection reason:");
+    if (!rejectionReason || !rejectionReason.trim()) {
+      return;
+    }
+    try {
+      const response = await fetch(`${API_URL}/api/admin/salons/${id}/reject`, {
         method: "PATCH",
-        
-headers: {
-  "Content-Type": "application/json",
-  Authorization: `Bearer ${localStorage.getItem("adminToken")}`,
-},
-
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("adminToken")}`,
+        },
         body: JSON.stringify({
           rejectionReason: rejectionReason.trim(),
         }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data?.message || "Failed to reject salon");
       }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(
-        data?.message || "Failed to reject salon"
-      );
+      setSalon(data.salon);
+      alert("Salon rejected successfully");
+    } catch (error) {
+      console.error("Reject Salon Error:", error);
+      alert("Failed to reject salon");
     }
-
-    setSalon(data.salon);
-
-    alert("Salon rejected successfully");
-  } catch (error) {
-    console.error("Reject Salon Error:", error);
-    alert("Failed to reject salon");
-  }
-};
-
+  };
   if (loading) {
     return (
       <Box
@@ -156,7 +118,6 @@ headers: {
       </Box>
     );
   }
-
   if (error || !salon) {
     return (
       <Box sx={{ width: "100%" }}>
@@ -164,28 +125,21 @@ headers: {
       </Box>
     );
   }
-
   const ownerName =
     salon.partner?.name || salon.ownerName || salon.owner?.name || "N/A";
-
   const mobile = salon.partner?.mobile || salon.owner?.mobile || "N/A";
-
   const email = salon.partner?.email || salon.owner?.email || "N/A";
-
   const location = [salon.address, salon.city, salon.state, salon.pincode]
     .filter(Boolean)
     .join(", ");
-
   const status =
-  salon.status === "APPROVED"
-    ? "Approved"
-    : salon.status === "REJECTED"
-      ? "Rejected"
-      : "Pending";
-
+    salon.status === "APPROVED"
+      ? "Approved"
+      : salon.status === "REJECTED"
+        ? "Rejected"
+        : "Pending";
   return (
     <Box sx={{ width: "100%", minWidth: 0 }}>
-      {/* Header */}
       <Box
         sx={{
           display: "flex",
@@ -212,7 +166,6 @@ headers: {
         >
           <ArrowBack sx={{ fontSize: 21 }} />
         </IconButton>
-
         <Box>
           <Typography
             sx={{
@@ -223,7 +176,6 @@ headers: {
           >
             Salon Details
           </Typography>
-
           <Typography
             sx={{
               fontSize: 13,
@@ -235,8 +187,6 @@ headers: {
           </Typography>
         </Box>
       </Box>
-
-      {/* Salon Header */}
       <Card
         sx={{
           borderRadius: 3,
@@ -263,37 +213,36 @@ headers: {
             }}
           >
             <Box
-  sx={{
-    width: 64,
-    height: 64,
-    borderRadius: 2,
-    backgroundColor: "#F0EBFF",
-    color: "#5B3CC4",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    overflow: "hidden",
-  }}
->
-  {salon.image ? (
-    <img
-      src={
-        salon.image.startsWith("http")
-          ? salon.image
-          : `${API_URL}${salon.image}`
-      }
-      alt={salon.name || "Salon"}
-      style={{
-        width: "100%",
-        height: "100%",
-        objectFit: "cover",
-      }}
-    />
-  ) : (
-    <Store sx={{ fontSize: 32 }} />
-  )}
-</Box>
-
+              sx={{
+                width: 64,
+                height: 64,
+                borderRadius: 2,
+                backgroundColor: "#F0EBFF",
+                color: "#5B3CC4",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                overflow: "hidden",
+              }}
+            >
+              {salon.image ? (
+                <img
+                  src={
+                    salon.image.startsWith("http")
+                      ? salon.image
+                      : `${API_URL}${salon.image}`
+                  }
+                  alt={salon.name || "Salon"}
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "cover",
+                  }}
+                />
+              ) : (
+                <Store sx={{ fontSize: 32 }} />
+              )}
+            </Box>
             <Box>
               <Typography
                 sx={{
@@ -304,7 +253,6 @@ headers: {
               >
                 {salon.name || "N/A"}
               </Typography>
-
               <Typography
                 sx={{
                   fontSize: 12,
@@ -316,7 +264,6 @@ headers: {
               </Typography>
             </Box>
           </Box>
-
           <Chip
             label={status}
             sx={{
@@ -337,7 +284,6 @@ headers: {
           />
         </Box>
       </Card>
-
       <Box
         sx={{
           display: "grid",
@@ -349,7 +295,6 @@ headers: {
           width: "100%",
         }}
       >
-        {/* Basic Information */}
         <Grid item xs={12} md={7}>
           <Card
             sx={{
@@ -370,21 +315,15 @@ headers: {
               >
                 Salon Information
               </Typography>
-
               <Divider sx={{ mb: 2.5 }} />
-
               <InfoRow icon={<Person />} label="Owner Name" value={ownerName} />
-
               <InfoRow icon={<Phone />} label="Mobile" value={mobile} />
-
               <InfoRow icon={<Email />} label="Email" value={email} />
-
               <InfoRow
                 icon={<LocationOn />}
                 label="Location"
                 value={location || "N/A"}
               />
-
               <InfoRow
                 icon={<Store />}
                 label="Salon Type"
@@ -393,8 +332,6 @@ headers: {
             </Box>
           </Card>
         </Grid>
-
-        {/* KYC */}
         <Grid item xs={12} md={5}>
           <Card
             sx={{
@@ -415,34 +352,26 @@ headers: {
               >
                 KYC Verification
               </Typography>
-
               <Divider sx={{ mb: 2.5 }} />
-
               <KycRow
                 label="Aadhaar"
                 status={salon.aadhaarNumber ? "Submitted" : "Pending"}
               />
-
               <KycRow
                 label="PAN"
                 status={salon.panNumber ? "Submitted" : "Pending"}
               />
-
               <KycRow
                 label="Aadhaar Document"
                 status={salon.aadhaarDocument ? "Submitted" : "Pending"}
               />
-
               <KycRow
                 label="PAN Document"
                 status={salon.panDocument ? "Submitted" : "Pending"}
               />
-              
             </Box>
           </Card>
         </Grid>
-
-        {/* Documents */}
         <Grid item xs={12}>
           <Card
             sx={{
@@ -462,9 +391,7 @@ headers: {
               >
                 Documents
               </Typography>
-
               <Divider sx={{ mb: 2 }} />
-
               <Box
                 sx={{
                   display: "flex",
@@ -498,7 +425,6 @@ headers: {
                         color: "#5B3CC4",
                       }}
                     />
-
                     <Box>
                       <Typography
                         sx={{
@@ -509,77 +435,81 @@ headers: {
                       >
                         {document.name}
                       </Typography>
-
                       <Box
-  sx={{
-    display: "flex",
-    alignItems: "center",
-    gap: 1,
-    mt: 0.5,
-  }}
->
-  <Typography
-    sx={{
-      fontSize: 11,
-      color: "#8A8497",
-    }}
-  >
-    {document.value
-      ? "Document submitted"
-      : "Document not submitted"}
-  </Typography>
-
-  {document.value && (
-    <Button
-      size="small"
-      variant="text"
-      
-onClick={async () => {
-  try {
-    const token = localStorage.getItem("adminToken");
-    const documentType = document.name.startsWith("Aadhaar")
-      ? "aadhaar"
-      : "pan";
-
-    const response = await fetch(
-      `${API_URL}/api/admin/salons/${id}/kyc/${documentType}`,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error("Document could not be opened");
-    }
-
-    const data = await response.json();
-
-    if (data.url) {
-      window.open(data.url, "_blank", "noopener,noreferrer");
-    } else {
-      throw new Error("Document URL not found");
-    }
-  } catch (error) {
-    console.error("Open KYC document error:", error);
-    alert("The document could not be opened..");
-  }
-}}
-
-      sx={{
-        minWidth: "auto",
-        padding: 0,
-        fontSize: 11,
-        fontWeight: 700,
-        textTransform: "none",
-        color: "#5B3CC4",
-      }}
-    >
-      View
-    </Button>
-  )}
-</Box>
+                        sx={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 1,
+                          mt: 0.5,
+                        }}
+                      >
+                        <Typography
+                          sx={{
+                            fontSize: 11,
+                            color: "#8A8497",
+                          }}
+                        >
+                          {document.value
+                            ? "Document submitted"
+                            : "Document not submitted"}
+                        </Typography>
+                        {document.value && (
+                          <Button
+                            size="small"
+                            variant="text"
+                            onClick={async () => {
+                              try {
+                                const token =
+                                  localStorage.getItem("adminToken");
+                                const documentType = document.name.startsWith(
+                                  "Aadhaar",
+                                )
+                                  ? "aadhaar"
+                                  : "pan";
+                                const response = await fetch(
+                                  `${API_URL}/api/admin/salons/${id}/kyc/${documentType}`,
+                                  {
+                                    headers: {
+                                      Authorization: `Bearer ${token}`,
+                                    },
+                                  },
+                                );
+                                if (!response.ok) {
+                                  throw new Error(
+                                    "Document could not be opened",
+                                  );
+                                }
+                                const data = await response.json();
+                                if (data.url) {
+                                  window.open(
+                                    data.url,
+                                    "_blank",
+                                    "noopener,noreferrer",
+                                  );
+                                } else {
+                                  throw new Error("Document URL not found");
+                                }
+                              } catch (error) {
+                                console.error(
+                                  "Open KYC document error:",
+                                  error,
+                                );
+                                alert("The document could not be opened..");
+                              }
+                            }}
+                            sx={{
+                              minWidth: "auto",
+                              padding: 0,
+                              fontSize: 11,
+                              fontWeight: 700,
+                              textTransform: "none",
+                              color: "#5B3CC4",
+                            }}
+                          >
+                            View
+                          </Button>
+                        )}
+                      </Box>
                     </Box>
                   </Box>
                 ))}
@@ -588,45 +518,41 @@ onClick={async () => {
           </Card>
         </Grid>
       </Box>
-
       {salon.status === "REJECTED" && salon.rejectionReason && (
-  <Card
-    sx={{
-  gridColumn: "1 / -1",
-  borderRadius: 3,
-  mt: 2,
-      border: "1px solid #F1D0D0",
-      boxShadow: "0 3px 15px rgba(31,25,48,0.04)",
-      backgroundColor: "#FFF9F9",
-    }}
-  >
-    <Box sx={{ p: 2.8 }}>
-      <Typography
-        sx={{
-          fontSize: 17,
-          fontWeight: 750,
-          color: "#C43D3D",
-          mb: 1.5,
-        }}
-      >
-        Rejection Reason
-      </Typography>
-
-      <Divider sx={{ mb: 2 }} />
-
-      <Typography
-        sx={{
-          fontSize: 13,
-          color: "#625D6E",
-          lineHeight: 1.6,
-        }}
-      >
-        {salon.rejectionReason}
-      </Typography>
-    </Box>
-  </Card>
-)}
-      {/* Actions */}
+        <Card
+          sx={{
+            gridColumn: "1 / -1",
+            borderRadius: 3,
+            mt: 2,
+            border: "1px solid #F1D0D0",
+            boxShadow: "0 3px 15px rgba(31,25,48,0.04)",
+            backgroundColor: "#FFF9F9",
+          }}
+        >
+          <Box sx={{ p: 2.8 }}>
+            <Typography
+              sx={{
+                fontSize: 17,
+                fontWeight: 750,
+                color: "#C43D3D",
+                mb: 1.5,
+              }}
+            >
+              Rejection Reason
+            </Typography>
+            <Divider sx={{ mb: 2 }} />
+            <Typography
+              sx={{
+                fontSize: 13,
+                color: "#625D6E",
+                lineHeight: 1.6,
+              }}
+            >
+              {salon.rejectionReason}
+            </Typography>
+          </Box>
+        </Card>
+      )}
       <Box
         sx={{
           display: "flex",
@@ -637,49 +563,47 @@ onClick={async () => {
         }}
       >
         {salon.status === "PENDING" && (
-  <>
-    <Button
-      variant="outlined"
-      startIcon={<Cancel />}
-      onClick={handleReject}
-      sx={{
-        color: "#C43D3D",
-        borderColor: "#E7B8B8",
-        textTransform: "none",
-        fontWeight: 700,
-        backgroundColor: "transparent",
-        "&:hover": {
-          backgroundColor: "#FFF5F5",
-          borderColor: "#D99A9A",
-        },
-      }}
-    >
-      Reject
-    </Button>
-
-    <Button
-      variant="contained"
-      startIcon={<CheckCircle />}
-      onClick={handleApprove}
-      sx={{
-        backgroundColor: "#5B3CC4",
-        textTransform: "none",
-        fontWeight: 700,
-        boxShadow: "0 3px 10px rgba(91,60,196,0.18)",
-        "&:hover": {
-          backgroundColor: "#4A2FA8",
-        },
-      }}
-    >
-      Approve Salon
-    </Button>
-  </>
-)}
+          <>
+            <Button
+              variant="outlined"
+              startIcon={<Cancel />}
+              onClick={handleReject}
+              sx={{
+                color: "#C43D3D",
+                borderColor: "#E7B8B8",
+                textTransform: "none",
+                fontWeight: 700,
+                backgroundColor: "transparent",
+                "&:hover": {
+                  backgroundColor: "#FFF5F5",
+                  borderColor: "#D99A9A",
+                },
+              }}
+            >
+              Reject
+            </Button>
+            <Button
+              variant="contained"
+              startIcon={<CheckCircle />}
+              onClick={handleApprove}
+              sx={{
+                backgroundColor: "#5B3CC4",
+                textTransform: "none",
+                fontWeight: 700,
+                boxShadow: "0 3px 10px rgba(91,60,196,0.18)",
+                "&:hover": {
+                  backgroundColor: "#4A2FA8",
+                },
+              }}
+            >
+              Approve Salon
+            </Button>
+          </>
+        )}
       </Box>
     </Box>
   );
 }
-
 function InfoRow({ icon, label, value }) {
   return (
     <Box
@@ -704,7 +628,6 @@ function InfoRow({ icon, label, value }) {
       >
         {icon}
       </Box>
-
       <Box>
         <Typography
           sx={{
@@ -714,7 +637,6 @@ function InfoRow({ icon, label, value }) {
         >
           {label}
         </Typography>
-
         <Typography
           sx={{
             fontSize: 13,
@@ -729,7 +651,6 @@ function InfoRow({ icon, label, value }) {
     </Box>
   );
 }
-
 function KycRow({ label, status }) {
   return (
     <Box
@@ -749,7 +670,6 @@ function KycRow({ label, status }) {
       >
         {label}
       </Typography>
-
       <Chip
         label={status}
         size="small"

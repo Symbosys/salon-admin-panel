@@ -1,44 +1,28 @@
-import {
-  Box,
-  Card,
-  Chip,
-  IconButton,
-  Typography,
-} from "@mui/material";
-
+import { Box, Card, Chip, IconButton, Typography } from "@mui/material";
 import {
   ArrowBack,
   NotificationsActive,
   Person,
   Store,
 } from "@mui/icons-material";
-
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-
 import { API_URL } from "../../constants/api";
-
 export default function NotificationDetails() {
   const navigate = useNavigate();
   const { id } = useParams();
-
   const [notification, setNotification] = useState(null);
   const [loading, setLoading] = useState(true);
-
-  // ================= FETCH NOTIFICATION =================
   useEffect(() => {
     const fetchNotification = async () => {
       try {
         const response = await fetch(
-          `${API_URL}/api/admin/notifications/${id}`
+          `${API_URL}/api/admin/notifications/${id}`,
         );
-
         if (!response.ok) {
           throw new Error("Failed to fetch notification");
         }
-
         const data = await response.json();
-
         setNotification(data);
       } catch (error) {
         console.error("Notification details fetch error:", error);
@@ -47,16 +31,12 @@ export default function NotificationDetails() {
         setLoading(false);
       }
     };
-
     if (id) {
       fetchNotification();
     }
   }, [id]);
-
-  // ================= DATE =================
   const formatDate = (value) => {
     if (!value) return "-";
-
     return new Date(value).toLocaleDateString("en-IN", {
       timeZone: "Asia/Kolkata",
       day: "2-digit",
@@ -64,8 +44,6 @@ export default function NotificationDetails() {
       year: "numeric",
     });
   };
-
-  // ================= STATUS =================
   const getStatusStyle = (isRead) => {
     if (isRead) {
       return {
@@ -74,15 +52,12 @@ export default function NotificationDetails() {
         border: "1px solid #CDEED9",
       };
     }
-
     return {
       backgroundColor: "#FFF5DE",
       color: "#A66B00",
       border: "1px solid #F5DEAE",
     };
   };
-
-  // ================= LOADING =================
   if (loading) {
     return (
       <Box
@@ -105,8 +80,6 @@ export default function NotificationDetails() {
       </Box>
     );
   }
-
-  // ================= NOT FOUND =================
   if (!notification) {
     return (
       <Box
@@ -129,7 +102,6 @@ export default function NotificationDetails() {
         >
           Notification not found
         </Typography>
-
         <button
           onClick={() => navigate("/notifications")}
           style={{
@@ -147,18 +119,10 @@ export default function NotificationDetails() {
       </Box>
     );
   }
-
   const recipient =
-    notification.user?.name ||
-    notification.user?.email ||
-    "User";
-
-  const recipientType = notification.user
-    ? "Individual"
-    : "User";
-
+    notification.user?.name || notification.user?.email || "User";
+  const recipientType = notification.user ? "Individual" : "User";
   const statusLabel = notification.isRead ? "Read" : "Unread";
-
   return (
     <Box
       sx={{
@@ -166,9 +130,6 @@ export default function NotificationDetails() {
         minWidth: 0,
       }}
     >
-      {/* =====================================================
-          PAGE HEADER
-      ===================================================== */}
       <Box
         sx={{
           display: "flex",
@@ -206,7 +167,6 @@ export default function NotificationDetails() {
             >
               <ArrowBack sx={{ fontSize: 21 }} />
             </IconButton>
-
             <Typography
               sx={{
                 fontSize: { xs: 24, md: 30 },
@@ -218,7 +178,6 @@ export default function NotificationDetails() {
               Notification Details
             </Typography>
           </Box>
-
           <Typography
             sx={{
               fontSize: 13,
@@ -230,8 +189,6 @@ export default function NotificationDetails() {
             View complete notification information
           </Typography>
         </Box>
-
-        {/* Status */}
         <Chip
           label={statusLabel}
           sx={{
@@ -243,10 +200,6 @@ export default function NotificationDetails() {
           }}
         />
       </Box>
-
-      {/* =====================================================
-          NOTIFICATION SUMMARY
-      ===================================================== */}
       <Card
         sx={{
           borderRadius: 3,
@@ -262,8 +215,7 @@ export default function NotificationDetails() {
             display: "flex",
             alignItems: { xs: "flex-start", sm: "center" },
             gap: 2,
-            background:
-              "linear-gradient(135deg, #FBFAFF 0%, #F7F3FF 100%)",
+            background: "linear-gradient(135deg, #FBFAFF 0%, #F7F3FF 100%)",
             borderBottom: "1px solid #ECEAF1",
           }}
         >
@@ -286,7 +238,6 @@ export default function NotificationDetails() {
               }}
             />
           </Box>
-
           <Box sx={{ minWidth: 0 }}>
             <Typography
               sx={{
@@ -298,7 +249,6 @@ export default function NotificationDetails() {
             >
               {notification.title || "Notification"}
             </Typography>
-
             <Typography
               sx={{
                 fontSize: 13,
@@ -319,8 +269,6 @@ export default function NotificationDetails() {
             </Typography>
           </Box>
         </Box>
-
-        {/* Quick information */}
         <Box
           sx={{
             display: "grid",
@@ -330,16 +278,8 @@ export default function NotificationDetails() {
             },
           }}
         >
-          <QuickInfo
-            label="Notification Type"
-            value="General"
-          />
-
-          <QuickInfo
-            label="Recipient"
-            value={recipient}
-          />
-
+          <QuickInfo label="Notification Type" value="General" />
+          <QuickInfo label="Recipient" value={recipient} />
           <QuickInfo
             label="Date"
             value={formatDate(notification.createdAt)}
@@ -370,22 +310,10 @@ export default function NotificationDetails() {
             icon={<NotificationsActive />}
             title="Notification Information"
           />
-          <InfoRow
-            label="Notification ID"
-            value={`#${notification.id}`}
-          />
-          <InfoRow
-            label="Title"
-            value={notification.title || "-"}
-          />
-          <InfoRow
-            label="Type"
-            value="General"
-          />
-          <InfoRow
-            label="Date"
-            value={formatDate(notification.createdAt)}
-          />
+          <InfoRow label="Notification ID" value={`#${notification.id}`} />
+          <InfoRow label="Title" value={notification.title || "-"} />
+          <InfoRow label="Type" value="General" />
+          <InfoRow label="Date" value={formatDate(notification.createdAt)} />
           <InfoRow
             label="Status"
             value={
@@ -410,27 +338,11 @@ export default function NotificationDetails() {
             boxShadow: "0 3px 15px rgba(31,25,48,0.04)",
           }}
         >
-          <SectionHeader
-            icon={<Person />}
-            title="Recipient Information"
-          />
-          <InfoRow
-            label="Recipient"
-            value={recipient}
-          />
-          <InfoRow
-            label="Recipient Type"
-            value={recipientType}
-          />
-          <InfoRow
-            label="User ID"
-            value={notification.user?.id || "-"}
-          />
-          <InfoRow
-            label="Email"
-            value={notification.user?.email || "-"}
-            last
-          />
+          <SectionHeader icon={<Person />} title="Recipient Information" />
+          <InfoRow label="Recipient" value={recipient} />
+          <InfoRow label="Recipient Type" value={recipientType} />
+          <InfoRow label="User ID" value={notification.user?.id || "-"} />
+          <InfoRow label="Email" value={notification.user?.email || "-"} last />
         </Card>
       </Box>
       <Card
@@ -471,7 +383,7 @@ export default function NotificationDetails() {
           </Typography>
         </Box>
       </Card>
-<Card
+      <Card
         sx={{
           p: { xs: 2.5, md: 3 },
           borderRadius: 3,
@@ -504,10 +416,7 @@ export default function NotificationDetails() {
             value={statusLabel}
             status={notification.isRead}
           />
-          <InfoBox
-            label="Notification Type"
-            value="General"
-          />
+          <InfoBox label="Notification Type" value="General" />
           <InfoBox
             label="Sent Date"
             value={formatDate(notification.createdAt)}
@@ -563,9 +472,7 @@ function InfoRow({ label, value, last = false }) {
         alignItems: "center",
         gap: 2,
         py: 1.45,
-        borderBottom: last
-          ? "none"
-          : "1px solid #F0EEF4",
+        borderBottom: last ? "none" : "1px solid #F0EEF4",
       }}
     >
       <Typography

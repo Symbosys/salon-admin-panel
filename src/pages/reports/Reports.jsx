@@ -1,19 +1,5 @@
-import {
-  Box,
-  Card,
-  MenuItem,
-  Select,
-  Typography,
-  Button,
-} from "@mui/material";
-
-import {
-  People,
-  Store,
-  CalendarMonth,
-  Payments,
-} from "@mui/icons-material";
-
+import { Box, Card, MenuItem, Select, Typography, Button } from "@mui/material";
+import { People, Store, CalendarMonth, Payments } from "@mui/icons-material";
 import {
   ResponsiveContainer,
   LineChart,
@@ -25,34 +11,25 @@ import {
   BarChart,
   Bar,
 } from "recharts";
-
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { API_URL } from "../../constants/api";
-
 export default function Reports() {
   const navigate = useNavigate();
   const [period, setPeriod] = useState("6");
   const [reportData, setReportData] = useState(null);
   const [loading, setLoading] = useState(true);
-
-  // ================= FETCH REPORTS =================
-
   useEffect(() => {
     const fetchReports = async () => {
       try {
         setLoading(true);
-
         const response = await fetch(
-          `${API_URL}/api/admin/reports?months=${period}`
+          `${API_URL}/api/admin/reports?months=${period}`,
         );
-
         if (!response.ok) {
           throw new Error("Failed to fetch reports");
         }
-
         const data = await response.json();
-
         setReportData(data);
       } catch (error) {
         console.error("Reports fetch error:", error);
@@ -60,37 +37,22 @@ export default function Reports() {
         setLoading(false);
       }
     };
-
     fetchReports();
   }, [period]);
-
-  // ================= DATA =================
-
   const bookingData = reportData?.monthlyBookings || [];
-
   const revenueData = reportData?.monthlyRevenue || [];
-
-  // ================= HELPERS =================
-
   const formatCurrency = (value) => {
     return `₹${Number(value || 0).toLocaleString("en-IN")}`;
   };
-
   const formatGrowth = (value) => {
     const number = Number(value || 0);
-
     return `${number >= 0 ? "+" : ""}${number}%`;
   };
-
-  // ================= STATS =================
-
   const stats = [
     {
       title: "Total Customers",
       value: reportData?.totalCustomers ?? 0,
-      change: reportData
-        ? formatGrowth(reportData.customerGrowth)
-        : "—",
+      change: reportData ? formatGrowth(reportData.customerGrowth) : "—",
       icon: <People />,
       path: "/customers",
     },
@@ -104,25 +66,18 @@ export default function Reports() {
     {
       title: "Total Bookings",
       value: reportData?.totalBookings ?? 0,
-      change: reportData
-        ? formatGrowth(reportData.bookingGrowth)
-        : "—",
+      change: reportData ? formatGrowth(reportData.bookingGrowth) : "—",
       icon: <CalendarMonth />,
       path: "/bookings",
     },
     {
       title: "Total Revenue",
       value: formatCurrency(reportData?.totalRevenue),
-      change: reportData
-        ? formatGrowth(reportData.revenueGrowth)
-        : "—",
+      change: reportData ? formatGrowth(reportData.revenueGrowth) : "—",
       icon: <Payments />,
       path: "/payments",
     },
   ];
-
-  // ================= LOADING =================
-
   if (loading && !reportData) {
     return (
       <Box
@@ -146,27 +101,15 @@ export default function Reports() {
       </Box>
     );
   }
-
-  // ================= BOOKING STATUS =================
-
   const bookingStatus = [
     ["Confirmed", reportData?.confirmedBookings ?? 0],
     ["Pending", reportData?.pendingBookings ?? 0],
     ["Completed", reportData?.completedBookings ?? 0],
     ["Cancelled", reportData?.cancelledBookings ?? 0],
   ];
-
-  // ================= TOP SALONS =================
-
   const topSalons = reportData?.topSalons || [];
-
   return (
     <Box sx={{ width: "100%", minWidth: 0 }}>
-
-      {/* =====================================================
-          HEADER
-      ===================================================== */}
-
       <Box
         sx={{
           display: "flex",
@@ -177,8 +120,6 @@ export default function Reports() {
           flexWrap: "wrap",
         }}
       >
-        {/* Left - Title */}
-
         <Box>
           <Typography
             sx={{
@@ -190,7 +131,6 @@ export default function Reports() {
           >
             Reports / Analytics
           </Typography>
-
           <Typography
             sx={{
               fontSize: 13,
@@ -201,9 +141,6 @@ export default function Reports() {
             Monitor platform performance and business analytics
           </Typography>
         </Box>
-
-        {/* Right - Filter + Export */}
-
         <Box
           sx={{
             display: "flex",
@@ -237,7 +174,6 @@ export default function Reports() {
             <MenuItem value="6">Last 6 Months</MenuItem>
             <MenuItem value="12">Last 12 Months</MenuItem>
           </Select>
-
           <Button
             variant="contained"
             sx={{
@@ -257,11 +193,6 @@ export default function Reports() {
           </Button>
         </Box>
       </Box>
-
-      {/* =====================================================
-          STATS
-      ===================================================== */}
-
       <Box
         sx={{
           display: "grid",
@@ -276,21 +207,21 @@ export default function Reports() {
       >
         {stats.map((item) => (
           <Card
-  key={item.title}
-  onClick={() => navigate(item.path)}
-  sx={{
-    p: 2.5,
-    borderRadius: 3,
-    border: "1px solid #ECEAF1",
-    boxShadow: "0 3px 15px rgba(31,25,48,0.04)",
-    cursor: "pointer",
-    transition: "all 0.2s ease",
-    "&:hover": {
-      transform: "translateY(-2px)",
-      boxShadow: "0 6px 20px rgba(31,25,48,0.08)",
-    },
-  }}
->
+            key={item.title}
+            onClick={() => navigate(item.path)}
+            sx={{
+              p: 2.5,
+              borderRadius: 3,
+              border: "1px solid #ECEAF1",
+              boxShadow: "0 3px 15px rgba(31,25,48,0.04)",
+              cursor: "pointer",
+              transition: "all 0.2s ease",
+              "&:hover": {
+                transform: "translateY(-2px)",
+                boxShadow: "0 6px 20px rgba(31,25,48,0.08)",
+              },
+            }}
+          >
             <Box
               sx={{
                 display: "flex",
@@ -307,7 +238,6 @@ export default function Reports() {
                 >
                   {item.title}
                 </Typography>
-
                 <Typography
                   sx={{
                     fontSize: 27,
@@ -318,7 +248,6 @@ export default function Reports() {
                 >
                   {item.value}
                 </Typography>
-
                 <Typography
                   sx={{
                     fontSize: 11,
@@ -330,7 +259,6 @@ export default function Reports() {
                   {item.change} from previous period
                 </Typography>
               </Box>
-
               <Box
                 sx={{
                   width: 44,
@@ -349,11 +277,6 @@ export default function Reports() {
           </Card>
         ))}
       </Box>
-
-      {/* =====================================================
-          CHARTS
-      ===================================================== */}
-
       <Box
         sx={{
           display: "grid",
@@ -364,8 +287,6 @@ export default function Reports() {
           gap: 2.5,
         }}
       >
-        {/* Booking Chart */}
-
         <Card
           sx={{
             borderRadius: 3,
@@ -383,7 +304,6 @@ export default function Reports() {
             >
               Booking Trends
             </Typography>
-
             <Typography
               sx={{
                 fontSize: 12,
@@ -394,7 +314,6 @@ export default function Reports() {
             >
               Monthly booking performance
             </Typography>
-
             <Box sx={{ width: "100%", height: 300 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={bookingData}>
@@ -403,7 +322,6 @@ export default function Reports() {
                     vertical={false}
                     stroke="#ECEAF1"
                   />
-
                   <XAxis
                     dataKey="month"
                     tick={{
@@ -411,16 +329,13 @@ export default function Reports() {
                       fill: "#8A8497",
                     }}
                   />
-
                   <YAxis
                     tick={{
                       fontSize: 11,
                       fill: "#8A8497",
                     }}
                   />
-
                   <Tooltip />
-
                   <Line
                     type="monotone"
                     dataKey="bookings"
@@ -433,9 +348,6 @@ export default function Reports() {
             </Box>
           </Box>
         </Card>
-
-        {/* Revenue Chart */}
-
         <Card
           sx={{
             borderRadius: 3,
@@ -453,7 +365,6 @@ export default function Reports() {
             >
               Revenue Overview
             </Typography>
-
             <Typography
               sx={{
                 fontSize: 12,
@@ -464,7 +375,6 @@ export default function Reports() {
             >
               Monthly platform revenue
             </Typography>
-
             <Box sx={{ width: "100%", height: 300 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={revenueData}>
@@ -473,7 +383,6 @@ export default function Reports() {
                     vertical={false}
                     stroke="#ECEAF1"
                   />
-
                   <XAxis
                     dataKey="month"
                     tick={{
@@ -481,32 +390,20 @@ export default function Reports() {
                       fill: "#8A8497",
                     }}
                   />
-
                   <YAxis
                     tick={{
                       fontSize: 11,
                       fill: "#8A8497",
                     }}
                   />
-
                   <Tooltip />
-
-                  <Bar
-                    dataKey="revenue"
-                    fill="#5B3CC4"
-                    radius={[5, 5, 0, 0]}
-                  />
+                  <Bar dataKey="revenue" fill="#5B3CC4" radius={[5, 5, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </Box>
           </Box>
         </Card>
       </Box>
-
-      {/* =====================================================
-          ADDITIONAL ANALYTICS
-      ===================================================== */}
-
       <Box
         sx={{
           display: "grid",
@@ -518,8 +415,6 @@ export default function Reports() {
           mt: 2.5,
         }}
       >
-        {/* Customer Growth */}
-
         <Card
           sx={{
             p: 2.5,
@@ -537,7 +432,6 @@ export default function Reports() {
           >
             Customer Growth
           </Typography>
-
           <Typography
             sx={{
               fontSize: 28,
@@ -548,7 +442,6 @@ export default function Reports() {
           >
             {formatGrowth(reportData?.customerGrowth)}
           </Typography>
-
           <Typography
             sx={{
               fontSize: 12,
@@ -559,9 +452,6 @@ export default function Reports() {
             Growing compared to previous period
           </Typography>
         </Card>
-
-        {/* Average Booking Value */}
-
         <Card
           sx={{
             p: 2.5,
@@ -579,7 +469,6 @@ export default function Reports() {
           >
             Average Booking Value
           </Typography>
-
           <Typography
             sx={{
               fontSize: 28,
@@ -590,7 +479,6 @@ export default function Reports() {
           >
             {formatCurrency(reportData?.averageBookingValue)}
           </Typography>
-
           <Typography
             sx={{
               fontSize: 12,
@@ -601,9 +489,6 @@ export default function Reports() {
             Average value for selected period
           </Typography>
         </Card>
-
-        {/* Platform Growth */}
-
         <Card
           sx={{
             p: 2.5,
@@ -621,7 +506,6 @@ export default function Reports() {
           >
             Platform Growth
           </Typography>
-
           <Typography
             sx={{
               fontSize: 28,
@@ -632,7 +516,6 @@ export default function Reports() {
           >
             {formatGrowth(reportData?.revenueGrowth)}
           </Typography>
-
           <Typography
             sx={{
               fontSize: 12,
@@ -644,11 +527,6 @@ export default function Reports() {
           </Typography>
         </Card>
       </Box>
-
-      {/* =====================================================
-          MANAGEMENT REPORTS
-      ===================================================== */}
-
       <Box
         sx={{
           display: "grid",
@@ -660,8 +538,6 @@ export default function Reports() {
           mt: 2.5,
         }}
       >
-        {/* Booking Status */}
-
         <Card
           sx={{
             p: 2.5,
@@ -679,7 +555,6 @@ export default function Reports() {
           >
             Booking Status
           </Typography>
-
           <Box sx={{ mt: 2 }}>
             {bookingStatus.map(([status, count]) => (
               <Box
@@ -699,7 +574,6 @@ export default function Reports() {
                 >
                   {status}
                 </Typography>
-
                 <Typography
                   sx={{
                     fontSize: 13,
@@ -713,9 +587,6 @@ export default function Reports() {
             ))}
           </Box>
         </Card>
-
-        {/* Top Salons */}
-
         <Card
           sx={{
             p: 2.5,
@@ -733,7 +604,6 @@ export default function Reports() {
           >
             Top Salons
           </Typography>
-
           <Box sx={{ mt: 2 }}>
             {topSalons.length > 0 ? (
               topSalons.map((item) => (
@@ -757,7 +627,6 @@ export default function Reports() {
                     >
                       {item.salon}
                     </Typography>
-
                     <Typography
                       sx={{
                         fontSize: 11,
@@ -768,7 +637,6 @@ export default function Reports() {
                       {item.bookings} bookings
                     </Typography>
                   </Box>
-
                   <Typography
                     sx={{
                       fontSize: 13,

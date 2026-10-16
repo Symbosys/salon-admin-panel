@@ -8,7 +8,6 @@ import {
   CheckCircle,
   Category,
 } from "@mui/icons-material";
-
 import {
   Box,
   Card,
@@ -19,80 +18,61 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-
 export default function Services() {
   const [services, setServices] = useState([]);
-const [search, setSearch] = useState("");
-const [status, setStatus] = useState("All");
-const [page, setPage] = useState(1);
-const navigate = useNavigate();
-
-const servicesPerPage = 10;
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("All");
+  const [page, setPage] = useState(1);
+  const navigate = useNavigate();
+  const servicesPerPage = 10;
   useEffect(() => {
-  const fetchServices = async () => {
-    try {
-      const response = await fetch(
-        `${API_URL}/api/admin/services`
-      );
-
-      if (!response.ok) {
-        throw new Error("Failed to fetch services");
+    const fetchServices = async () => {
+      try {
+        const response = await fetch(`${API_URL}/api/admin/services`);
+        if (!response.ok) {
+          throw new Error("Failed to fetch services");
+        }
+        const data = await response.json();
+        setServices(
+          data.map((service) => ({
+            id: service.id,
+            name: service.name,
+            category: service.category,
+            salons: service.salon ? 1 : 0,
+            bookings: service._count?.bookings || 0,
+            price: service.price,
+            duration: service.duration,
+            status: service.isActive ? "Active" : "Inactive",
+            isDeleted: service.isDeleted,
+            icon: service.icon,
+            salon: service.salon,
+          })),
+        );
+      } catch (error) {
+        console.error("Fetch Services Error:", error);
       }
-
-      const data = await response.json();
-
-      setServices(
-        data.map((service) => ({
-          id: service.id,
-          name: service.name,
-          category: service.category,
-          salons: service.salon ? 1 : 0,
-          bookings: service._count?.bookings || 0,
-          price: service.price,
-          duration: service.duration,
-          status: service.isActive ? "Active" : "Inactive",
-          isDeleted: service.isDeleted,
-          icon: service.icon,
-          salon: service.salon,
-        }))
-      );
-    } catch (error) {
-      console.error("Fetch Services Error:", error);
-    }
-  };
-
-  fetchServices();
-}, []);
+    };
+    fetchServices();
+  }, []);
   const filteredServices = services.filter((service) => {
     if (service.isDeleted) return false;
-
     const searchText = search.toLowerCase();
-
     const matchesSearch =
       service.name.toLowerCase().includes(searchText) ||
       service.category.toLowerCase().includes(searchText);
-
     const matchesStatus = status === "All" || service.status === status;
-
     return matchesSearch && matchesStatus;
   });
-
-  const totalPages = Math.ceil(
-  filteredServices.length / servicesPerPage
-);
-
-const startIndex = (page - 1) * servicesPerPage;
-
-const paginatedServices = filteredServices.slice(
-  startIndex,
-  startIndex + servicesPerPage
-);
-
-const goToPage = (newPage) => {
-  if (newPage < 1 || newPage > totalPages) return;
-  setPage(newPage);
-};
-
+  const totalPages = Math.ceil(filteredServices.length / servicesPerPage);
+  const startIndex = (page - 1) * servicesPerPage;
+  const paginatedServices = filteredServices.slice(
+    startIndex,
+    startIndex + servicesPerPage,
+  );
+  const goToPage = (newPage) => {
+    if (newPage < 1 || newPage > totalPages) return;
+    setPage(newPage);
+  };
   return (
     <Box
       sx={{
@@ -101,7 +81,6 @@ const goToPage = (newPage) => {
         minWidth: 0,
       }}
     >
-      {/* Header */}
       <Box
         sx={{
           display: "flex",
@@ -122,7 +101,6 @@ const goToPage = (newPage) => {
           >
             Services
           </Typography>
-
           <Typography
             sx={{
               fontSize: 13,
@@ -134,8 +112,6 @@ const goToPage = (newPage) => {
           </Typography>
         </Box>
       </Box>
-
-      {/* Summary Cards */}
       <Box
         sx={{
           display: "grid",
@@ -148,21 +124,17 @@ const goToPage = (newPage) => {
         }}
       >
         <SummaryCard title="Total Services" value={services.length} />
-
         <SummaryCard
           title="Active Services"
           value={
             services.filter((service) => service.status === "Active").length
           }
         />
-
         <SummaryCard
           title="Categories"
           value={new Set(services.map((service) => service.category)).size}
         />
       </Box>
-
-      {/* Table Card */}
       <Card
         sx={{
           borderRadius: 3,
@@ -171,7 +143,6 @@ const goToPage = (newPage) => {
           overflow: "hidden",
         }}
       >
-        {/* Filters */}
         <Box
           sx={{
             p: 2,
@@ -187,9 +158,9 @@ const goToPage = (newPage) => {
             placeholder="Search service or category..."
             value={search}
             onChange={(e) => {
-  setSearch(e.target.value);
-  setPage(1);
-}}
+              setSearch(e.target.value);
+              setPage(1);
+            }}
             InputProps={{
               startAdornment: (
                 <Search
@@ -202,21 +173,20 @@ const goToPage = (newPage) => {
               ),
             }}
             sx={{
-  flex: 1,
-  minWidth: { xs: "100%", sm: 300 },
-  "& .MuiOutlinedInput-root": {
-    borderRadius: 2,
-  },
-}}
+              flex: 1,
+              minWidth: { xs: "100%", sm: 300 },
+              "& .MuiOutlinedInput-root": {
+                borderRadius: 2,
+              },
+            }}
           />
-
           <Select
             size="small"
             value={status}
             onChange={(e) => {
-  setStatus(e.target.value);
-  setPage(1);
-}}
+              setStatus(e.target.value);
+              setPage(1);
+            }}
             sx={{
               minWidth: 130,
               borderRadius: 2,
@@ -227,13 +197,11 @@ const goToPage = (newPage) => {
             <MenuItem value="Inactive">Inactive</MenuItem>
           </Select>
         </Box>
-
-        {/* Desktop Header */}
         <Box
           sx={{
             display: { xs: "none", md: "grid" },
             gridTemplateColumns:
-  "70px minmax(180px, 1.5fr) minmax(120px, 1fr) 90px 100px 110px 100px 90px",
+              "70px minmax(180px, 1.5fr) minmax(120px, 1fr) 90px 100px 110px 100px 90px",
             gap: 1,
             px: 2.5,
             py: 1.8,
@@ -250,8 +218,6 @@ const goToPage = (newPage) => {
           <TableHeader>Status</TableHeader>
           <TableHeader>Action</TableHeader>
         </Box>
-
-        {/* Rows */}
         {filteredServices.length === 0 ? (
           <Box
             sx={{
@@ -278,25 +244,24 @@ const goToPage = (newPage) => {
                 py: 1.8,
               }}
             >
-              {/* Desktop */}
               <Box
                 sx={{
                   display: { xs: "none", md: "grid" },
                   gridTemplateColumns:
-  "70px minmax(180px, 1.5fr) minmax(120px, 1fr) 90px 100px 110px 100px 90px",
+                    "70px minmax(180px, 1.5fr) minmax(120px, 1fr) 90px 100px 110px 100px 90px",
                   gap: 1,
                   alignItems: "center",
                 }}
               >
                 <Typography
-  sx={{
-    fontSize: 13,
-    fontWeight: 700,
-    color: "#625D6E",
-  }}
->
-  {(page - 1) * servicesPerPage + index + 1}
-</Typography>
+                  sx={{
+                    fontSize: 13,
+                    fontWeight: 700,
+                    color: "#625D6E",
+                  }}
+                >
+                  {(page - 1) * servicesPerPage + index + 1}
+                </Typography>
                 <Typography
                   sx={{
                     fontSize: 13,
@@ -306,7 +271,6 @@ const goToPage = (newPage) => {
                 >
                   {service.name}
                 </Typography>
-
                 <Typography
                   sx={{
                     fontSize: 13,
@@ -315,11 +279,8 @@ const goToPage = (newPage) => {
                 >
                   {service.category}
                 </Typography>
-
                 <Typography sx={cellStyle}>{service.salons}</Typography>
-
                 <Typography sx={cellStyle}>{service.bookings}</Typography>
-
                 <Typography
                   sx={{
                     ...cellStyle,
@@ -329,40 +290,35 @@ const goToPage = (newPage) => {
                 >
                   ₹{service.price}
                 </Typography>
-
                 <StatusChip status={service.status} />
-
-
-  <Button
-    variant="outlined"
-    size="small"
-    startIcon={<Visibility sx={{ fontSize: 18 }} />}
-    onClick={() =>
-      navigate(`/services/${service.id}`, {
-        state: { service },
-      })
-    }
-    sx={{
-      height: 36,
-      minWidth: 84,
-      borderColor: "#DDD5F5",
-      color: "#5B3CC4",
-      textTransform: "none",
-      fontWeight: 700,
-      fontSize: 13,
-      borderRadius: 2,
-      px: 1.5,
-      "&:hover": {
-        borderColor: "#5B3CC4",
-        backgroundColor: "#F0EBFF",
-      },
-    }}
-  >
-    View
-  </Button>
+                <Button
+                  variant="outlined"
+                  size="small"
+                  startIcon={<Visibility sx={{ fontSize: 18 }} />}
+                  onClick={() =>
+                    navigate(`/services/${service.id}`, {
+                      state: { service },
+                    })
+                  }
+                  sx={{
+                    height: 36,
+                    minWidth: 84,
+                    borderColor: "#DDD5F5",
+                    color: "#5B3CC4",
+                    textTransform: "none",
+                    fontWeight: 700,
+                    fontSize: 13,
+                    borderRadius: 2,
+                    px: 1.5,
+                    "&:hover": {
+                      borderColor: "#5B3CC4",
+                      backgroundColor: "#F0EBFF",
+                    },
+                  }}
+                >
+                  View
+                </Button>
               </Box>
-
-              {/* Mobile */}
               <Box
                 sx={{
                   display: { xs: "block", md: "none" },
@@ -377,14 +333,14 @@ const goToPage = (newPage) => {
                 >
                   <Box>
                     <Typography
-  sx={{
-    fontSize: 13,
-    fontWeight: 700,
-    color: "#625D6E",
-  }}
->
-  {(page - 1) * servicesPerPage + index + 1}
-</Typography>
+                      sx={{
+                        fontSize: 13,
+                        fontWeight: 700,
+                        color: "#625D6E",
+                      }}
+                    >
+                      {(page - 1) * servicesPerPage + index + 1}
+                    </Typography>
                     <Typography
                       sx={{
                         fontSize: 14,
@@ -394,7 +350,6 @@ const goToPage = (newPage) => {
                     >
                       {service.name}
                     </Typography>
-
                     <Typography
                       sx={{
                         fontSize: 12,
@@ -405,10 +360,8 @@ const goToPage = (newPage) => {
                       {service.category}
                     </Typography>
                   </Box>
-
                   <StatusChip status={service.status} />
                 </Box>
-
                 <Box
                   sx={{
                     display: "grid",
@@ -418,151 +371,134 @@ const goToPage = (newPage) => {
                   }}
                 >
                   <MobileValue label="Salons" value={service.salons} />
-
                   <MobileValue label="Bookings" value={service.bookings} />
-
                   <MobileValue label="Price" value={`₹${service.price}`} />
                 </Box>
-
-
-                 <Box
-  sx={{
-    display: "flex",
-    justifyContent: "flex-end",
-    mt: 1,
-  }}
->
-  <Button
-    variant="outlined"
-    size="small"
-    startIcon={<Visibility sx={{ fontSize: 18 }} />}
-    onClick={() =>
-      navigate(`/services/${service.id}`, {
-        state: { service },
-      })
-    }
-    sx={{
-      height: 36,
-      minWidth: 84,
-      borderColor: "#DDD5F5",
-      color: "#5B3CC4",
-      textTransform: "none",
-      fontWeight: 700,
-      fontSize: 13,
-      borderRadius: 2,
-      px: 1.5,
-      "&:hover": {
-        borderColor: "#5B3CC4",
-        backgroundColor: "#F0EBFF",
-      },
-    }}
-  >
-    View
-  </Button>
-</Box>
+                <Box
+                  sx={{
+                    display: "flex",
+                    justifyContent: "flex-end",
+                    mt: 1,
+                  }}
+                >
+                  <Button
+                    variant="outlined"
+                    size="small"
+                    startIcon={<Visibility sx={{ fontSize: 18 }} />}
+                    onClick={() =>
+                      navigate(`/services/${service.id}`, {
+                        state: { service },
+                      })
+                    }
+                    sx={{
+                      height: 36,
+                      minWidth: 84,
+                      borderColor: "#DDD5F5",
+                      color: "#5B3CC4",
+                      textTransform: "none",
+                      fontWeight: 700,
+                      fontSize: 13,
+                      borderRadius: 2,
+                      px: 1.5,
+                      "&:hover": {
+                        borderColor: "#5B3CC4",
+                        backgroundColor: "#F0EBFF",
+                      },
+                    }}
+                  >
+                    View
+                  </Button>
                 </Box>
               </Box>
+            </Box>
           ))
         )}
       </Card>
-{totalPages > 1 && (
-  <Box
-    sx={{
-      display: "flex",
-      justifyContent: "space-between",
-      alignItems: "center",
-      mt: 2,
-      px: 1,
-      flexWrap: "wrap",
-      gap: 1.5,
-    }}
-  >
-    <Typography
-      sx={{
-        fontSize: 12,
-        color: "#8A8497",
-      }}
-    >
-      Showing {startIndex + 1}-
-      {Math.min(
-        startIndex + servicesPerPage,
-        filteredServices.length
-      )}{" "}
-      of {filteredServices.length} services
-    </Typography>
-
-    <Box
-      sx={{
-        display: "flex",
-        alignItems: "center",
-        gap: 0.7,
-      }}
-    >
-      <Button
-        variant="outlined"
-        size="small"
-        disabled={page === 1}
-        onClick={() => goToPage(page - 1)}
-        sx={{
-          textTransform: "none",
-          minWidth: 80,
-        }}
-      >
-        Previous
-      </Button>
-
-      {Array.from({ length: totalPages }, (_, index) => {
-        const pageNumber = index + 1;
-
-        return (
-          <Button
-            key={pageNumber}
-            variant={
-              page === pageNumber
-                ? "contained"
-                : "outlined"
-            }
-            size="small"
-            onClick={() => goToPage(pageNumber)}
+      {totalPages > 1 && (
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            mt: 2,
+            px: 1,
+            flexWrap: "wrap",
+            gap: 1.5,
+          }}
+        >
+          <Typography
             sx={{
-              minWidth: 36,
-              width: 36,
-              height: 32,
-              padding: 0,
-              textTransform: "none",
-
-              ...(page === pageNumber && {
-                backgroundColor: "#5B3CC4",
-                "&:hover": {
-                  backgroundColor: "#4A2FA8",
-                },
-              }),
+              fontSize: 12,
+              color: "#8A8497",
             }}
           >
-            {pageNumber}
-          </Button>
-        );
-      })}
-
-      <Button
-        variant="outlined"
-        size="small"
-        disabled={page === totalPages}
-        onClick={() => goToPage(page + 1)}
-        sx={{
-          textTransform: "none",
-          minWidth: 60,
-        }}
-      >
-        Next
-      </Button>
-    </Box>
-  </Box>
-)}
+            Showing {startIndex + 1}-
+            {Math.min(startIndex + servicesPerPage, filteredServices.length)} of{" "}
+            {filteredServices.length} services
+          </Typography>
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 0.7,
+            }}
+          >
+            <Button
+              variant="outlined"
+              size="small"
+              disabled={page === 1}
+              onClick={() => goToPage(page - 1)}
+              sx={{
+                textTransform: "none",
+                minWidth: 80,
+              }}
+            >
+              Previous
+            </Button>
+            {Array.from({ length: totalPages }, (_, index) => {
+              const pageNumber = index + 1;
+              return (
+                <Button
+                  key={pageNumber}
+                  variant={page === pageNumber ? "contained" : "outlined"}
+                  size="small"
+                  onClick={() => goToPage(pageNumber)}
+                  sx={{
+                    minWidth: 36,
+                    width: 36,
+                    height: 32,
+                    padding: 0,
+                    textTransform: "none",
+                    ...(page === pageNumber && {
+                      backgroundColor: "#5B3CC4",
+                      "&:hover": {
+                        backgroundColor: "#4A2FA8",
+                      },
+                    }),
+                  }}
+                >
+                  {pageNumber}
+                </Button>
+              );
+            })}
+            <Button
+              variant="outlined"
+              size="small"
+              disabled={page === totalPages}
+              onClick={() => goToPage(page + 1)}
+              sx={{
+                textTransform: "none",
+                minWidth: 60,
+              }}
+            >
+              Next
+            </Button>
+          </Box>
+        </Box>
+      )}
     </Box>
   );
 }
-
 function SummaryCard({ title, value }) {
   return (
     <Card
@@ -582,7 +518,6 @@ function SummaryCard({ title, value }) {
       >
         {title}
       </Typography>
-
       <Typography
         sx={{
           fontSize: 25,
@@ -593,7 +528,6 @@ function SummaryCard({ title, value }) {
       >
         {value}
       </Typography>
-
       <Box
         sx={{
           position: "absolute",
@@ -610,22 +544,13 @@ function SummaryCard({ title, value }) {
           justifyContent: "center",
         }}
       >
-        {title === "Total Services" && (
-          <ContentCut sx={{ fontSize: 27 }} />
-        )}
-
-        {title === "Active Services" && (
-          <CheckCircle sx={{ fontSize: 27 }} />
-        )}
-
-        {title === "Categories" && (
-          <Category sx={{ fontSize: 27 }} />
-        )}
+        {title === "Total Services" && <ContentCut sx={{ fontSize: 27 }} />}
+        {title === "Active Services" && <CheckCircle sx={{ fontSize: 27 }} />}
+        {title === "Categories" && <Category sx={{ fontSize: 27 }} />}
       </Box>
     </Card>
   );
 }
-
 function TableHeader({ children }) {
   return (
     <Typography
@@ -640,10 +565,8 @@ function TableHeader({ children }) {
     </Typography>
   );
 }
-
 function StatusChip({ status }) {
   const active = status === "Active";
-
   return (
     <Chip
       label={status}
@@ -658,7 +581,6 @@ function StatusChip({ status }) {
     />
   );
 }
-
 function MobileValue({ label, value }) {
   return (
     <Box>
@@ -670,7 +592,6 @@ function MobileValue({ label, value }) {
       >
         {label}
       </Typography>
-
       <Typography
         sx={{
           fontSize: 13,
@@ -684,7 +605,6 @@ function MobileValue({ label, value }) {
     </Box>
   );
 }
-
 const cellStyle = {
   fontSize: 13,
   color: "#625D6E",

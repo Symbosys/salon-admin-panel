@@ -17,33 +17,25 @@ import {
 } from "@mui/icons-material";
 import { useNavigate } from "react-router-dom";
 import { API_URL } from "../../constants/api";
-
 const Refunds = () => {
   const navigate = useNavigate();
-
   const [refunds, setRefunds] = useState([]);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("ALL");
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
-const refundsPerPage = 10;
-
+  const refundsPerPage = 10;
   useEffect(() => {
     fetchRefunds();
   }, []);
-
   const fetchRefunds = async () => {
     try {
       setLoading(true);
-
       const response = await fetch(`${API_URL}/api/admin/refunds`);
-
       if (!response.ok) {
         throw new Error("Failed to fetch refunds");
       }
-
       const data = await response.json();
-
       setRefunds(Array.isArray(data) ? data : []);
     } catch (error) {
       console.error("Refunds fetch error:", error);
@@ -52,108 +44,74 @@ const refundsPerPage = 10;
       setLoading(false);
     }
   };
-
   const formattedRefunds = useMemo(() => {
     return refunds.map((refund) => ({
       id: `REF${String(refund.id).padStart(4, "0")}`,
       refundId: refund.id,
-
       bookingId: refund.booking?.bookingId || "-",
-
-      customer:
-        refund.booking?.customer?.name ||
-        "-",
-
-      salon:
-        refund.booking?.salon?.name ||
-        "-",
-
+      customer: refund.booking?.customer?.name || "-",
+      salon: refund.booking?.salon?.name || "-",
       amount: Number(refund.refundAmount || 0),
-
       reason:
         refund.refundReason === "CUSTOMER_CANCELLED"
           ? "Customer Cancelled"
           : refund.refundReason === "SALON_REJECTED"
-          ? "Salon Rejected"
-          : refund.refundReason || "-",
-
-      paymentMethod:
-        refund.paymentMethod || "-",
-
-      transactionId:
-        refund.transactionId || "-",
-
+            ? "Salon Rejected"
+            : refund.refundReason || "-",
+      paymentMethod: refund.paymentMethod || "-",
+      transactionId: refund.transactionId || "-",
       status:
         refund.refundStatus === "COMPLETED"
           ? "Completed"
           : refund.refundStatus === "FAILED"
-          ? "Failed"
-          : "Pending",
-
+            ? "Failed"
+            : "Pending",
       date: refund.createdAt,
     }));
   }, [refunds]);
-
   const filteredRefunds = useMemo(() => {
     return formattedRefunds.filter((refund) => {
       const searchText = search.toLowerCase();
-
       const matchesSearch =
         refund.id.toLowerCase().includes(searchText) ||
         refund.bookingId.toLowerCase().includes(searchText) ||
         refund.customer.toLowerCase().includes(searchText) ||
         refund.salon.toLowerCase().includes(searchText) ||
         refund.transactionId.toLowerCase().includes(searchText);
-
       const matchesStatus =
-        status === "ALL" ||
-        refund.status.toUpperCase() === status;
-
+        status === "ALL" || refund.status.toUpperCase() === status;
       return matchesSearch && matchesStatus;
     });
   }, [formattedRefunds, search, status]);
-
-  const totalPages = Math.ceil(
-  filteredRefunds.length / refundsPerPage
-);
-
-const startIndex = (page - 1) * refundsPerPage;
-
-const paginatedRefunds = filteredRefunds.slice(
-  startIndex,
-  startIndex + refundsPerPage
-);
-
-const goToPage = (newPage) => {
-  if (newPage < 1 || newPage > totalPages) return;
-  setPage(newPage);
-};
-
+  const totalPages = Math.ceil(filteredRefunds.length / refundsPerPage);
+  const startIndex = (page - 1) * refundsPerPage;
+  const paginatedRefunds = filteredRefunds.slice(
+    startIndex,
+    startIndex + refundsPerPage,
+  );
+  const goToPage = (newPage) => {
+    if (newPage < 1 || newPage > totalPages) return;
+    setPage(newPage);
+  };
   const totalRefunds = formattedRefunds.length;
-
   const pendingRefunds = formattedRefunds.filter(
-    (refund) => refund.status === "Pending"
+    (refund) => refund.status === "Pending",
   ).length;
-
   const completedRefunds = formattedRefunds.filter(
-    (refund) => refund.status === "Completed"
+    (refund) => refund.status === "Completed",
   ).length;
-
   const totalRefundAmount = formattedRefunds.reduce(
     (sum, refund) => sum + refund.amount,
-    0
+    0,
   );
-
   const formatDate = (date) => {
     if (!date) return "-";
-
     return new Date(date).toLocaleDateString("en-IN", {
       day: "2-digit",
       month: "short",
       year: "numeric",
     });
   };
-
   const getStatusStyle = (value) => {
     if (value === "Completed") {
       return {
@@ -161,20 +119,17 @@ const goToPage = (newPage) => {
         color: "#16834B",
       };
     }
-
     if (value === "Failed") {
       return {
         backgroundColor: "#FDECEC",
         color: "#D32F2F",
       };
     }
-
     return {
       backgroundColor: "#FFF5DD",
       color: "#B77900",
     };
   };
-
   return (
     <Box
       sx={{
@@ -183,7 +138,6 @@ const goToPage = (newPage) => {
         minHeight: "100%",
       }}
     >
-      {/* Header */}
       <Box
         sx={{
           display: "flex",
@@ -202,7 +156,6 @@ const goToPage = (newPage) => {
           >
             Refunds
           </Typography>
-
           <Typography
             sx={{
               fontSize: 13,
@@ -213,7 +166,6 @@ const goToPage = (newPage) => {
             Manage customer refund requests and refund transactions
           </Typography>
         </Box>
-
         <Box
           sx={{
             width: 46,
@@ -229,13 +181,10 @@ const goToPage = (newPage) => {
           <CurrencyExchange />
         </Box>
       </Box>
-
-      {/* Summary Cards */}
       <Box
         sx={{
           display: "grid",
-          gridTemplateColumns:
-            "repeat(4, minmax(0, 1fr))",
+          gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
           gap: 2,
           mb: 3,
         }}
@@ -278,7 +227,6 @@ const goToPage = (newPage) => {
             >
               {item.label}
             </Typography>
-
             <Typography
               sx={{
                 fontSize: 22,
@@ -290,42 +238,35 @@ const goToPage = (newPage) => {
               {item.value}
             </Typography>
             <Box
-  sx={{
-    position: "absolute",
-    right: 20,
-    top: "50%",
-    transform: "translateY(-50%)",
-    width: 52,
-    height: 52,
-    borderRadius: 2.5,
-    backgroundColor: "#F0EBFF",
-    color: "#5B3CC4",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-  }}
->
-  {item.label === "Total Refunds" && (
-    <CurrencyExchange sx={{ fontSize: 27 }} />
-  )}
-
-  {item.label === "Pending" && (
-    <Schedule sx={{ fontSize: 27 }} />
-  )}
-
-  {item.label === "Completed" && (
-    <CheckCircle sx={{ fontSize: 27 }} />
-  )}
-
-  {item.label === "Refund Amount" && (
-    <AccountBalanceWallet sx={{ fontSize: 27 }} />
-  )}
-</Box>
+              sx={{
+                position: "absolute",
+                right: 20,
+                top: "50%",
+                transform: "translateY(-50%)",
+                width: 52,
+                height: 52,
+                borderRadius: 2.5,
+                backgroundColor: "#F0EBFF",
+                color: "#5B3CC4",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              {item.label === "Total Refunds" && (
+                <CurrencyExchange sx={{ fontSize: 27 }} />
+              )}
+              {item.label === "Pending" && <Schedule sx={{ fontSize: 27 }} />}
+              {item.label === "Completed" && (
+                <CheckCircle sx={{ fontSize: 27 }} />
+              )}
+              {item.label === "Refund Amount" && (
+                <AccountBalanceWallet sx={{ fontSize: 27 }} />
+              )}
+            </Box>
           </Box>
         ))}
       </Box>
-
-      {/* Filters */}
       <Box
         sx={{
           backgroundColor: "#FFFFFF",
@@ -343,9 +284,9 @@ const goToPage = (newPage) => {
           placeholder="Search refund, booking, customer..."
           value={search}
           onChange={(e) => {
-  setSearch(e.target.value);
-  setPage(1);
-}}
+            setSearch(e.target.value);
+            setPage(1);
+          }}
           sx={{
             flex: 1,
             "& .MuiOutlinedInput-root": {
@@ -365,15 +306,14 @@ const goToPage = (newPage) => {
             ),
           }}
         />
-
         <TextField
           select
           size="small"
           value={status}
           onChange={(e) => {
-  setStatus(e.target.value);
-  setPage(1);
-}}
+            setStatus(e.target.value);
+            setPage(1);
+          }}
           sx={{
             width: 170,
             "& .MuiOutlinedInput-root": {
@@ -382,40 +322,26 @@ const goToPage = (newPage) => {
             },
           }}
         >
-          <MenuItem value="ALL">
-            All Status
-          </MenuItem>
-
-          <MenuItem value="PENDING">
-            Pending
-          </MenuItem>
-
-          <MenuItem value="COMPLETED">
-            Completed
-          </MenuItem>
-
-          <MenuItem value="FAILED">
-            Failed
-          </MenuItem>
+          <MenuItem value="ALL">All Status</MenuItem>
+          <MenuItem value="PENDING">Pending</MenuItem>
+          <MenuItem value="COMPLETED">Completed</MenuItem>
+          <MenuItem value="FAILED">Failed</MenuItem>
         </TextField>
       </Box>
-
-      {/* Table */}
       <Box
         sx={{
           backgroundColor: "#FFFFFF",
           border: "1px solid #ECE9F1",
           borderRadius: 3,
           overflowX: "auto",
-overflowY: "hidden",
+          overflowY: "hidden",
         }}
       >
-        {/* Table Header */}
         <Box
           sx={{
             display: "grid",
             gridTemplateColumns:
-  "70px 110px 155px 180px 180px 120px 170px 120px 120px 100px",
+              "70px 110px 155px 180px 180px 120px 170px 120px 120px 100px",
             minWidth: 1260,
             px: 2,
             py: 1.8,
@@ -448,8 +374,6 @@ overflowY: "hidden",
             </Typography>
           ))}
         </Box>
-
-        {/* Loading */}
         {loading ? (
           <Box
             sx={{
@@ -484,7 +408,7 @@ overflowY: "hidden",
               sx={{
                 display: "grid",
                 gridTemplateColumns:
-  "70px 110px 155px 180px 180px 120px 170px 120px 120px 100px",
+                  "70px 110px 155px 180px 180px 120px 170px 120px 120px 100px",
                 minWidth: 1260,
                 px: 2,
                 py: 1.8,
@@ -496,14 +420,14 @@ overflowY: "hidden",
               }}
             >
               <Typography
-  sx={{
-    fontSize: 13,
-    fontWeight: 700,
-    color: "#625D6E",
-  }}
->
-  {(page - 1) * refundsPerPage + index + 1}
-</Typography>
+                sx={{
+                  fontSize: 13,
+                  fontWeight: 700,
+                  color: "#625D6E",
+                }}
+              >
+                {(page - 1) * refundsPerPage + index + 1}
+              </Typography>
               <Typography
                 sx={{
                   fontSize: 13,
@@ -513,7 +437,6 @@ overflowY: "hidden",
               >
                 {refund.id}
               </Typography>
-
               <Typography
                 sx={{
                   fontSize: 13,
@@ -523,7 +446,6 @@ overflowY: "hidden",
               >
                 {refund.bookingId}
               </Typography>
-
               <Typography
                 sx={{
                   fontSize: 13,
@@ -531,13 +453,12 @@ overflowY: "hidden",
                   fontWeight: 600,
                   pr: 2,
                   whiteSpace: "nowrap",
-overflow: "hidden",
-textOverflow: "ellipsis",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
                 }}
               >
                 {refund.customer}
               </Typography>
-
               <Typography
                 sx={{
                   fontSize: 13,
@@ -545,13 +466,12 @@ textOverflow: "ellipsis",
                   fontWeight: 600,
                   pr: 2,
                   whiteSpace: "nowrap",
-overflow: "hidden",
-textOverflow: "ellipsis",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
                 }}
               >
                 {refund.salon}
               </Typography>
-
               <Typography
                 sx={{
                   fontSize: 13,
@@ -561,7 +481,6 @@ textOverflow: "ellipsis",
               >
                 ₹{refund.amount.toLocaleString("en-IN")}
               </Typography>
-
               <Typography
                 sx={{
                   fontSize: 12,
@@ -570,7 +489,6 @@ textOverflow: "ellipsis",
               >
                 {refund.reason}
               </Typography>
-
               <Typography
                 sx={{
                   fontSize: 12,
@@ -579,7 +497,6 @@ textOverflow: "ellipsis",
               >
                 {refund.paymentMethod}
               </Typography>
-
               <Box>
                 <Box
                   sx={{
@@ -595,134 +512,118 @@ textOverflow: "ellipsis",
                   {refund.status}
                 </Box>
               </Box>
-
               <Box>
-  <Button
-    variant="outlined"
-    size="small"
-    startIcon={<Visibility sx={{ fontSize: 18 }} />}
-    onClick={() =>
-      navigate(`/refunds/${refund.refundId}`)
-    }
-    sx={{
-      height: 36,
-      minWidth: 84,
-      borderColor: "#DDD5F5",
-      color: "#5B3CC4",
-      textTransform: "none",
-      fontWeight: 700,
-      fontSize: 13,
-      borderRadius: 2,
-      px: 1.5,
-      "&:hover": {
-        borderColor: "#5B3CC4",
-        backgroundColor: "#F0EBFF",
-      },
-    }}
-  >
-    View
-  </Button>
-</Box>
+                <Button
+                  variant="outlined"
+                  size="small"
+                  startIcon={<Visibility sx={{ fontSize: 18 }} />}
+                  onClick={() => navigate(`/refunds/${refund.refundId}`)}
+                  sx={{
+                    height: 36,
+                    minWidth: 84,
+                    borderColor: "#DDD5F5",
+                    color: "#5B3CC4",
+                    textTransform: "none",
+                    fontWeight: 700,
+                    fontSize: 13,
+                    borderRadius: 2,
+                    px: 1.5,
+                    "&:hover": {
+                      borderColor: "#5B3CC4",
+                      backgroundColor: "#F0EBFF",
+                    },
+                  }}
+                >
+                  View
+                </Button>
+              </Box>
             </Box>
           ))
         )}
       </Box>
-{totalPages > 1 && (
-  <Box
-    sx={{
-      display: "flex",
-      justifyContent: "space-between",
-      alignItems: "center",
-      mt: 2,
-      px: 1,
-      flexWrap: "wrap",
-      gap: 1.5,
-    }}
-  >
-    <Typography
-      sx={{
-        fontSize: 12,
-        color: "#8A8497",
-      }}
-    >
-      Showing {startIndex + 1}-
-      {Math.min(
-        startIndex + refundsPerPage,
-        filteredRefunds.length
-      )}{" "}
-      of {filteredRefunds.length} refunds
-    </Typography>
-
-    <Box
-      sx={{
-        display: "flex",
-        alignItems: "center",
-        gap: 0.7,
-      }}
-    >
-      <Button
-        variant="outlined"
-        size="small"
-        disabled={page === 1}
-        onClick={() => goToPage(page - 1)}
-        sx={{
-          textTransform: "none",
-          minWidth: 80,
-        }}
-      >
-        Previous
-      </Button>
-
-      {Array.from({ length: totalPages }, (_, index) => {
-        const pageNumber = index + 1;
-
-        return (
-          <Button
-            key={pageNumber}
-            variant={
-              page === pageNumber
-                ? "contained"
-                : "outlined"
-            }
-            size="small"
-            onClick={() => goToPage(pageNumber)}
+      {totalPages > 1 && (
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            mt: 2,
+            px: 1,
+            flexWrap: "wrap",
+            gap: 1.5,
+          }}
+        >
+          <Typography
             sx={{
-              minWidth: 36,
-              width: 36,
-              height: 32,
-              padding: 0,
-              textTransform: "none",
-
-              ...(page === pageNumber && {
-                backgroundColor: "#5B3CC4",
-                "&:hover": {
-                  backgroundColor: "#4A2FA8",
-                },
-              }),
+              fontSize: 12,
+              color: "#8A8497",
             }}
           >
-            {pageNumber}
-          </Button>
-        );
-      })}
-
-      <Button
-        variant="outlined"
-        size="small"
-        disabled={page === totalPages}
-        onClick={() => goToPage(page + 1)}
-        sx={{
-          textTransform: "none",
-          minWidth: 60,
-        }}
-      >
-        Next
-      </Button>
-    </Box>
-  </Box>
-)}
+            Showing {startIndex + 1}-
+            {Math.min(startIndex + refundsPerPage, filteredRefunds.length)} of{" "}
+            {filteredRefunds.length} refunds
+          </Typography>
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 0.7,
+            }}
+          >
+            <Button
+              variant="outlined"
+              size="small"
+              disabled={page === 1}
+              onClick={() => goToPage(page - 1)}
+              sx={{
+                textTransform: "none",
+                minWidth: 80,
+              }}
+            >
+              Previous
+            </Button>
+            {Array.from({ length: totalPages }, (_, index) => {
+              const pageNumber = index + 1;
+              return (
+                <Button
+                  key={pageNumber}
+                  variant={page === pageNumber ? "contained" : "outlined"}
+                  size="small"
+                  onClick={() => goToPage(pageNumber)}
+                  sx={{
+                    minWidth: 36,
+                    width: 36,
+                    height: 32,
+                    padding: 0,
+                    textTransform: "none",
+                    ...(page === pageNumber && {
+                      backgroundColor: "#5B3CC4",
+                      "&:hover": {
+                        backgroundColor: "#4A2FA8",
+                      },
+                    }),
+                  }}
+                >
+                  {pageNumber}
+                </Button>
+              );
+            })}
+            <Button
+              variant="outlined"
+              size="small"
+              disabled={page === totalPages}
+              onClick={() => goToPage(page + 1)}
+              sx={{
+                textTransform: "none",
+                minWidth: 60,
+              }}
+            >
+              Next
+            </Button>
+          </Box>
+        </Box>
+      )}
     </Box>
   );
 };
-
 export default Refunds;

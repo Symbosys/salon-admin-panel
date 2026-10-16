@@ -1,50 +1,22 @@
-import {
-  Box,
-  Card,
-  Typography,
-  Button,
-  Chip,
-} from "@mui/material";
-
-import {
-  ArrowBack,
-  Person,
-  Phone,
-  Email,
-  Store,
-} from "@mui/icons-material";
-
+import { Box, Card, Typography, Button, Chip } from "@mui/material";
+import { ArrowBack, Person, Phone, Email, Store } from "@mui/icons-material";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-
 import { API_URL } from "../../constants/api";
-
 export default function PartnerDetails() {
   const navigate = useNavigate();
   const { id } = useParams();
-
   const [partner, setPartner] = useState(null);
   const [loading, setLoading] = useState(true);
-
-  // =====================================================
-  // FETCH PARTNER DETAILS
-  // =====================================================
-
   useEffect(() => {
     const fetchPartner = async () => {
       try {
         setLoading(true);
-
-        const response = await fetch(
-          `${API_URL}/api/admin/partners/${id}`
-        );
-
+        const response = await fetch(`${API_URL}/api/admin/partners/${id}`);
         if (!response.ok) {
           throw new Error("Failed to fetch partner details");
         }
-
         const data = await response.json();
-
         setPartner(data);
       } catch (error) {
         console.error("Partner details fetch error:", error);
@@ -53,89 +25,62 @@ export default function PartnerDetails() {
         setLoading(false);
       }
     };
-
     if (id) {
       fetchPartner();
     }
   }, [id]);
-
-  // =====================================================
-// SUSPEND PARTNER
-// =====================================================
-
-const handleSuspendPartner = async () => {
-  if (!partner) return;
-
-  const isSuspended = partner.status === "SUSPENDED";
-
-  const confirmed = window.confirm(
-    isSuspended
-      ? "Are you sure you want to revert this partner's suspension?"
-      : "Are you sure you want to suspend this partner?"
-  );
-
-  if (!confirmed) return;
-
-  const newStatus = isSuspended ? "ACTIVE" : "SUSPENDED";
-
-  try {
-    const response = await fetch(
-  `${API_URL}/api/admin/partners/${partner.id}/status`,
-  {
-    method: "PATCH",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      status: newStatus,
-    }),
-  }
-);
-
-console.log("STATUS UPDATE RESPONSE:", response.status);
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.message || "Failed to update partner status");
-    }
-
-    setPartner((prev) => ({
-      ...prev,
-      status: newStatus,
-    }));
-
-    alert(
+  const handleSuspendPartner = async () => {
+    if (!partner) return;
+    const isSuspended = partner.status === "SUSPENDED";
+    const confirmed = window.confirm(
       isSuspended
-        ? "Partner suspension reverted successfully"
-        : "Partner suspended successfully"
+        ? "Are you sure you want to revert this partner's suspension?"
+        : "Are you sure you want to suspend this partner?",
     );
-  } catch (error) {
-    console.error("Update Partner Status Error:", error);
-    alert(error.message || "Failed to update partner status");
-  }
-};
-
-  // =====================================================
-  // DATE FORMAT
-  // =====================================================
-
+    if (!confirmed) return;
+    const newStatus = isSuspended ? "ACTIVE" : "SUSPENDED";
+    try {
+      const response = await fetch(
+        `${API_URL}/api/admin/partners/${partner.id}/status`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            status: newStatus,
+          }),
+        },
+      );
+      console.log("STATUS UPDATE RESPONSE:", response.status);
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to update partner status");
+      }
+      setPartner((prev) => ({
+        ...prev,
+        status: newStatus,
+      }));
+      alert(
+        isSuspended
+          ? "Partner suspension reverted successfully"
+          : "Partner suspended successfully",
+      );
+    } catch (error) {
+      console.error("Update Partner Status Error:", error);
+      alert(error.message || "Failed to update partner status");
+    }
+  };
   const formatDate = (date) => {
     if (!date) {
       return "-";
     }
-
     return new Date(date).toLocaleDateString("en-IN", {
       day: "2-digit",
       month: "short",
       year: "numeric",
     });
   };
-
-  // =====================================================
-  // STATUS
-  // =====================================================
-
   const getStatusStyle = (status) => {
     switch (status) {
       case "APPROVED":
@@ -143,19 +88,16 @@ console.log("STATUS UPDATE RESPONSE:", response.status);
           backgroundColor: "#E8F7EE",
           color: "#21864B",
         };
-
       case "REJECTED":
         return {
           backgroundColor: "#FDECEC",
           color: "#C62828",
         };
-
       case "PENDING":
         return {
           backgroundColor: "#FFF5DC",
           color: "#A66A00",
         };
-
       default:
         return {
           backgroundColor: "#F0EEF4",
@@ -163,11 +105,6 @@ console.log("STATUS UPDATE RESPONSE:", response.status);
         };
     }
   };
-
-  // =====================================================
-  // LOADING
-  // =====================================================
-
   if (loading) {
     return (
       <Box
@@ -190,11 +127,6 @@ console.log("STATUS UPDATE RESPONSE:", response.status);
       </Box>
     );
   }
-
-  // =====================================================
-  // NOT FOUND
-  // =====================================================
-
   if (!partner) {
     return (
       <Box sx={{ width: "100%" }}>
@@ -210,7 +142,6 @@ console.log("STATUS UPDATE RESPONSE:", response.status);
         >
           Back to Partners
         </Button>
-
         <Card
           sx={{
             p: 4,
@@ -231,105 +162,89 @@ console.log("STATUS UPDATE RESPONSE:", response.status);
       </Box>
     );
   }
-
-  // =====================================================
-  // UI
-  // =====================================================
-
   return (
     <Box sx={{ width: "100%", minWidth: 0 }}>
-
-{/* HEADER */}
-
-<Box
-  sx={{
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    gap: 2,
-    mb: 3,
-  }}
->
-  <Box
-    sx={{
-      display: "flex",
-      alignItems: "center",
-      gap: 2,
-    }}
-  >
-    <Button
-      onClick={() => navigate(-1)}
-      sx={{
-        minWidth: 48,
-        width: 48,
-        height: 48,
-        borderRadius: "50%",
-        color: "#5B3CC4",
-        backgroundColor: "#FFFFFF",
-        border: "1px solid #E8E3F5",
-        boxShadow: "0 2px 6px rgba(91, 60, 196, 0.08)",
-        p: 0,
-        "&:hover": {
-          backgroundColor: "#F3F0FF",
-        },
-      }}
-    >
-      <ArrowBack />
-    </Button>
-
-    <Box>
-      <Typography
+      <Box
         sx={{
-          fontSize: "32px",
-          fontWeight: 800,
-          color: "#101828",
-          lineHeight: 1.2,
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          gap: 2,
+          mb: 3,
         }}
       >
-        Partner Details
-      </Typography>
-
-      <Typography
-        sx={{
-          mt: 0.5,
-          fontSize: "14px",
-          color: "#8A7FA8",
-        }}
-      >
-        View partner information and associated salons
-      </Typography>
-    </Box>
-  </Box>
-
-  <Button
-  variant="outlined"
-  onClick={handleSuspendPartner}
-  sx={{
-    height: 40,
-    borderColor:
-      partner.status === "SUSPENDED" ? "#21864B" : "#D64545",
-    color:
-      partner.status === "SUSPENDED" ? "#21864B" : "#D64545",
-    textTransform: "none",
-    fontWeight: 700,
-    borderRadius: 2,
-    px: 2.2,
-    "&:hover": {
-      borderColor:
-        partner.status === "SUSPENDED" ? "#176B3B" : "#B83232",
-      backgroundColor:
-        partner.status === "SUSPENDED" ? "#F1FFF6" : "#FFF5F5",
-    },
-  }}
->
-  {partner.status === "SUSPENDED"
-    ? "Revert Suspension"
-    : "Suspend Partner"}
-</Button>
-</Box>
-
-      {/* PARTNER INFORMATION */}
-
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            gap: 2,
+          }}
+        >
+          <Button
+            onClick={() => navigate(-1)}
+            sx={{
+              minWidth: 48,
+              width: 48,
+              height: 48,
+              borderRadius: "50%",
+              color: "#5B3CC4",
+              backgroundColor: "#FFFFFF",
+              border: "1px solid #E8E3F5",
+              boxShadow: "0 2px 6px rgba(91, 60, 196, 0.08)",
+              p: 0,
+              "&:hover": {
+                backgroundColor: "#F3F0FF",
+              },
+            }}
+          >
+            <ArrowBack />
+          </Button>
+          <Box>
+            <Typography
+              sx={{
+                fontSize: "32px",
+                fontWeight: 800,
+                color: "#101828",
+                lineHeight: 1.2,
+              }}
+            >
+              Partner Details
+            </Typography>
+            <Typography
+              sx={{
+                mt: 0.5,
+                fontSize: "14px",
+                color: "#8A7FA8",
+              }}
+            >
+              View partner information and associated salons
+            </Typography>
+          </Box>
+        </Box>
+        <Button
+          variant="outlined"
+          onClick={handleSuspendPartner}
+          sx={{
+            height: 40,
+            borderColor: partner.status === "SUSPENDED" ? "#21864B" : "#D64545",
+            color: partner.status === "SUSPENDED" ? "#21864B" : "#D64545",
+            textTransform: "none",
+            fontWeight: 700,
+            borderRadius: 2,
+            px: 2.2,
+            "&:hover": {
+              borderColor:
+                partner.status === "SUSPENDED" ? "#176B3B" : "#B83232",
+              backgroundColor:
+                partner.status === "SUSPENDED" ? "#F1FFF6" : "#FFF5F5",
+            },
+          }}
+        >
+          {partner.status === "SUSPENDED"
+            ? "Revert Suspension"
+            : "Suspend Partner"}
+        </Button>
+      </Box>
       <Card
         sx={{
           p: 3,
@@ -361,7 +276,6 @@ console.log("STATUS UPDATE RESPONSE:", response.status);
           >
             <Person />
           </Box>
-
           <Box>
             <Typography
               sx={{
@@ -372,7 +286,6 @@ console.log("STATUS UPDATE RESPONSE:", response.status);
             >
               {partner.name || "-"}
             </Typography>
-
             <Typography
               sx={{
                 fontSize: 12,
@@ -384,7 +297,6 @@ console.log("STATUS UPDATE RESPONSE:", response.status);
             </Typography>
           </Box>
         </Box>
-
         <Box
           sx={{
             display: "grid",
@@ -396,8 +308,6 @@ console.log("STATUS UPDATE RESPONSE:", response.status);
             gap: 2,
           }}
         >
-          {/* MOBILE */}
-
           <Box
             sx={{
               p: 2,
@@ -419,7 +329,6 @@ console.log("STATUS UPDATE RESPONSE:", response.status);
                   color: "#5B3CC4",
                 }}
               />
-
               <Typography
                 sx={{
                   fontSize: 11,
@@ -430,7 +339,6 @@ console.log("STATUS UPDATE RESPONSE:", response.status);
                 MOBILE
               </Typography>
             </Box>
-
             <Typography
               sx={{
                 fontSize: 13,
@@ -441,9 +349,6 @@ console.log("STATUS UPDATE RESPONSE:", response.status);
               {partner.mobile || "-"}
             </Typography>
           </Box>
-
-          {/* EMAIL */}
-
           <Box
             sx={{
               p: 2,
@@ -465,7 +370,6 @@ console.log("STATUS UPDATE RESPONSE:", response.status);
                   color: "#5B3CC4",
                 }}
               />
-
               <Typography
                 sx={{
                   fontSize: 11,
@@ -476,7 +380,6 @@ console.log("STATUS UPDATE RESPONSE:", response.status);
                 EMAIL
               </Typography>
             </Box>
-
             <Typography
               sx={{
                 fontSize: 13,
@@ -488,9 +391,6 @@ console.log("STATUS UPDATE RESPONSE:", response.status);
               {partner.email || "-"}
             </Typography>
           </Box>
-
-          {/* REGISTERED */}
-
           <Box
             sx={{
               p: 2,
@@ -508,7 +408,6 @@ console.log("STATUS UPDATE RESPONSE:", response.status);
             >
               REGISTERED DATE
             </Typography>
-
             <Typography
               sx={{
                 fontSize: 13,
@@ -519,9 +418,6 @@ console.log("STATUS UPDATE RESPONSE:", response.status);
               {formatDate(partner.createdAt)}
             </Typography>
           </Box>
-
-          {/* TOTAL SALONS */}
-
           <Box
             sx={{
               p: 2,
@@ -543,7 +439,6 @@ console.log("STATUS UPDATE RESPONSE:", response.status);
                   color: "#5B3CC4",
                 }}
               />
-
               <Typography
                 sx={{
                   fontSize: 11,
@@ -554,7 +449,6 @@ console.log("STATUS UPDATE RESPONSE:", response.status);
                 TOTAL SALONS
               </Typography>
             </Box>
-
             <Typography
               sx={{
                 fontSize: 20,
@@ -567,9 +461,6 @@ console.log("STATUS UPDATE RESPONSE:", response.status);
           </Box>
         </Box>
       </Card>
-
-      {/* ASSOCIATED SALONS */}
-
       <Card
         sx={{
           borderRadius: 3,
@@ -593,7 +484,6 @@ console.log("STATUS UPDATE RESPONSE:", response.status);
           >
             Associated Salons
           </Typography>
-
           <Typography
             sx={{
               fontSize: 12,
@@ -604,14 +494,13 @@ console.log("STATUS UPDATE RESPONSE:", response.status);
             Salons registered under this partner
           </Typography>
         </Box>
-
         {partner.salons?.length > 0 ? (
           <Box sx={{ overflowX: "auto" }}>
             <Box
               sx={{
                 display: "grid",
                 gridTemplateColumns:
-  "80px minmax(180px, 1.5fr) 160px minmax(280px, 2fr) 130px 110px",
+                  "80px minmax(180px, 1.5fr) 160px minmax(280px, 2fr) 130px 110px",
                 minWidth: 900,
                 px: 2,
                 py: 1.6,
@@ -619,44 +508,25 @@ console.log("STATUS UPDATE RESPONSE:", response.status);
                 borderBottom: "1px solid #ECEAF1",
               }}
             >
-              <Typography sx={headerStyle}>
-                ID
-              </Typography>
-
-              <Typography sx={headerStyle}>
-                Salon
-              </Typography>
-
-              <Typography sx={headerStyle}>
-                Category
-              </Typography>
-
-              <Typography sx={headerStyle}>
-                Location
-              </Typography>
-
-              <Typography sx={headerStyle}>
-                Status
-              </Typography>
-
-              <Typography sx={headerStyle}>
-                Live
-              </Typography>
+              <Typography sx={headerStyle}>ID</Typography>
+              <Typography sx={headerStyle}>Salon</Typography>
+              <Typography sx={headerStyle}>Category</Typography>
+              <Typography sx={headerStyle}>Location</Typography>
+              <Typography sx={headerStyle}>Status</Typography>
+              <Typography sx={headerStyle}>Live</Typography>
             </Box>
-
             {partner.salons.map((salon) => (
               <Box
                 key={salon.id}
                 sx={{
                   display: "grid",
                   gridTemplateColumns:
-  "80px minmax(180px, 1.5fr) 160px minmax(280px, 2fr) 130px 110px",
+                    "80px minmax(180px, 1.5fr) 160px minmax(280px, 2fr) 130px 110px",
                   minWidth: 900,
                   px: 2,
                   py: 1.8,
                   alignItems: "center",
                   borderBottom: "1px solid #F0EEF4",
-
                   "&:last-child": {
                     borderBottom: "none",
                   },
@@ -671,7 +541,6 @@ console.log("STATUS UPDATE RESPONSE:", response.status);
                 >
                   #{salon.id}
                 </Typography>
-
                 <Typography
                   sx={{
                     fontSize: 13,
@@ -681,7 +550,6 @@ console.log("STATUS UPDATE RESPONSE:", response.status);
                 >
                   {salon.name || "-"}
                 </Typography>
-
                 <Typography
                   sx={{
                     fontSize: 12.5,
@@ -690,25 +558,18 @@ console.log("STATUS UPDATE RESPONSE:", response.status);
                 >
                   {salon.category || "-"}
                 </Typography>
-
                 <Typography
-  sx={{
-    fontSize: 12.5,
-    color: "#625D6E",
-    lineHeight: 1.5,
-    pr: 1,
-  }}
->
-  {[
-    salon.address,
-    salon.city,
-    salon.state,
-    salon.pincode,
-  ]
-    .filter(Boolean)
-    .join(", ") || "-"}
-</Typography>
-
+                  sx={{
+                    fontSize: 12.5,
+                    color: "#625D6E",
+                    lineHeight: 1.5,
+                    pr: 1,
+                  }}
+                >
+                  {[salon.address, salon.city, salon.state, salon.pincode]
+                    .filter(Boolean)
+                    .join(", ") || "-"}
+                </Typography>
                 <Box>
                   <Chip
                     label={salon.status || "UNKNOWN"}
@@ -721,14 +582,11 @@ console.log("STATUS UPDATE RESPONSE:", response.status);
                     }}
                   />
                 </Box>
-
                 <Typography
                   sx={{
                     fontSize: 12.5,
                     fontWeight: 700,
-                    color: salon.isLive
-                      ? "#21864B"
-                      : "#8A8497",
+                    color: salon.isLive ? "#21864B" : "#8A8497",
                   }}
                 >
                   {salon.isLive ? "Live" : "Offline"}
@@ -757,7 +615,6 @@ console.log("STATUS UPDATE RESPONSE:", response.status);
     </Box>
   );
 }
-
 const headerStyle = {
   fontSize: 11,
   fontWeight: 800,

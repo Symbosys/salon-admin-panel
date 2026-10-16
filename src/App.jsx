@@ -1,6 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import ProtectedRoute from "./routes/ProtectedRoute";
-
 import Login from "./pages/auth/Login";
 import Dashboard from "./pages/dashboard/Dashboard";
 import AdminLayout from "./layouts/AdminLayout";
@@ -23,24 +22,12 @@ import PaymentDetails from "./pages/payments/PaymentDetails";
 import ReviewDetails from "./pages/reviews/ReviewDetails";
 import NotificationDetails from "./pages/notifications/NotificationDetails";
 import RefundDetails from "./pages/refunds/RefundDetails";
-
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Root */}
-        <Route
-          path="/"
-          element={<Navigate to="/login" replace />}
-        />
-
-        {/* Login */}
-        <Route
-          path="/login"
-          element={<Login />}
-        />
-
-        {/* Dashboard */}
+        <Route path="/" element={<Navigate to="/login" replace />} />
+        <Route path="/login" element={<Login />} />
         <Route
           path="/dashboard"
           element={
@@ -51,8 +38,6 @@ function App() {
             </ProtectedRoute>
           }
         />
-
-        {/* Customers */}
         <Route
           path="/customers"
           element={
@@ -63,7 +48,6 @@ function App() {
             </ProtectedRoute>
           }
         />
-
         <Route
           path="/customers/:id"
           element={
@@ -74,8 +58,6 @@ function App() {
             </ProtectedRoute>
           }
         />
-
-        {/* Partners */}
         <Route
           path="/partners"
           element={
@@ -86,7 +68,6 @@ function App() {
             </ProtectedRoute>
           }
         />
-
         <Route
           path="/partners/:id"
           element={
@@ -97,8 +78,6 @@ function App() {
             </ProtectedRoute>
           }
         />
-
-        {/* Salons */}
         <Route
           path="/salons"
           element={
@@ -109,7 +88,6 @@ function App() {
             </ProtectedRoute>
           }
         />
-
         <Route
           path="/salons/:id"
           element={
@@ -120,8 +98,6 @@ function App() {
             </ProtectedRoute>
           }
         />
-
-        {/* Bookings */}
         <Route
           path="/bookings"
           element={
@@ -132,7 +108,6 @@ function App() {
             </ProtectedRoute>
           }
         />
-
         <Route
           path="/bookings/:id"
           element={
@@ -143,8 +118,6 @@ function App() {
             </ProtectedRoute>
           }
         />
-
-        {/* Services */}
         <Route
           path="/services"
           element={
@@ -155,7 +128,6 @@ function App() {
             </ProtectedRoute>
           }
         />
-
         <Route
           path="/services/:id"
           element={
@@ -166,8 +138,6 @@ function App() {
             </ProtectedRoute>
           }
         />
-
-        {/* Payments */}
         <Route
           path="/payments"
           element={
@@ -178,7 +148,6 @@ function App() {
             </ProtectedRoute>
           }
         />
-
         <Route
           path="/payments/:id"
           element={
@@ -189,8 +158,6 @@ function App() {
             </ProtectedRoute>
           }
         />
-
-        {/* Refunds */}
         <Route
           path="/refunds"
           element={
@@ -201,7 +168,6 @@ function App() {
             </ProtectedRoute>
           }
         />
-
         <Route
           path="/refunds/:id"
           element={
@@ -212,8 +178,6 @@ function App() {
             </ProtectedRoute>
           }
         />
-
-        {/* Reviews */}
         <Route
           path="/reviews"
           element={
@@ -224,7 +188,6 @@ function App() {
             </ProtectedRoute>
           }
         />
-
         <Route
           path="/reviews/:id"
           element={
@@ -235,8 +198,6 @@ function App() {
             </ProtectedRoute>
           }
         />
-
-        {/* Notifications */}
         <Route
           path="/notifications"
           element={
@@ -247,7 +208,6 @@ function App() {
             </ProtectedRoute>
           }
         />
-
         <Route
           path="/notifications/:id"
           element={
@@ -258,8 +218,6 @@ function App() {
             </ProtectedRoute>
           }
         />
-
-        {/* Reports */}
         <Route
           path="/reports"
           element={
@@ -270,15 +228,9 @@ function App() {
             </ProtectedRoute>
           }
         />
-
-        {/* Unknown route */}
-        <Route
-          path="*"
-          element={<Navigate to="/dashboard" replace />}
-        />
+        <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
     </BrowserRouter>
   );
 }
-
 export default App;

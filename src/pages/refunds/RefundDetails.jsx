@@ -24,7 +24,6 @@ import {
 import { useNavigate, useParams } from "react-router-dom";
 import { API_URL } from "../../constants/api";
 import { Grid } from "@mui/material";
-
 function InfoRow({ icon, label, value }) {
   return (
     <Box
@@ -54,7 +53,6 @@ function InfoRow({ icon, label, value }) {
       >
         {icon}
       </Box>
-
       <Box sx={{ minWidth: 0, flex: 1 }}>
         <Typography
           sx={{
@@ -66,7 +64,6 @@ function InfoRow({ icon, label, value }) {
         >
           {label}
         </Typography>
-
         <Typography
           sx={{
             fontSize: 13,
@@ -81,34 +78,24 @@ function InfoRow({ icon, label, value }) {
     </Box>
   );
 }
-
 const RefundDetails = () => {
   const navigate = useNavigate();
   const { id } = useParams();
-
   const [refund, setRefund] = useState(null);
   const [status, setStatus] = useState("");
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(false);
-
   useEffect(() => {
     fetchRefund();
   }, [id]);
-
   const fetchRefund = async () => {
     try {
       setLoading(true);
-
-      const response = await fetch(
-        `${API_URL}/api/admin/refunds/${id}`
-      );
-
+      const response = await fetch(`${API_URL}/api/admin/refunds/${id}`);
       if (!response.ok) {
         throw new Error("Failed to fetch refund");
       }
-
       const data = await response.json();
-
       setRefund(data);
       setStatus(data.refundStatus || "PENDING");
     } catch (error) {
@@ -118,11 +105,9 @@ const RefundDetails = () => {
       setLoading(false);
     }
   };
-
   const updateStatus = async () => {
     try {
       setUpdating(true);
-
       const response = await fetch(
         `${API_URL}/api/admin/refunds/${id}/status`,
         {
@@ -135,20 +120,16 @@ const RefundDetails = () => {
             paymentMethod: refund?.paymentMethod || null,
             transactionId: refund?.transactionId || null,
           }),
-        }
+        },
       );
-
       if (!response.ok) {
         throw new Error("Failed to update refund status");
       }
-
       const updatedRefund = await response.json();
-
       setRefund((prev) => ({
         ...prev,
         ...updatedRefund,
       }));
-
       setStatus(updatedRefund.refundStatus);
     } catch (error) {
       console.error("Update refund error:", error);
@@ -156,41 +137,34 @@ const RefundDetails = () => {
       setUpdating(false);
     }
   };
-
-const formatDate = (value) => {
-  if (!value) return "-";
-
-  return new Date(value).toLocaleDateString("en-IN", {
-    timeZone: "Asia/Kolkata",
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-};
-
-const formatTime = (value) => {
-  if (!value) return "-";
-
-  return new Date(value).toLocaleTimeString("en-IN", {
-    timeZone: "Asia/Kolkata",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: true,
-  });
-};
-
+  const formatDate = (value) => {
+    if (!value) return "-";
+    return new Date(value).toLocaleDateString("en-IN", {
+      timeZone: "Asia/Kolkata",
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
+  };
+  const formatTime = (value) => {
+    if (!value) return "-";
+    return new Date(value).toLocaleTimeString("en-IN", {
+      timeZone: "Asia/Kolkata",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    });
+  };
   const getReason = (reason) => {
     if (reason === "CUSTOMER_CANCELLED") {
       return "Customer Cancelled";
     }
-
     if (reason === "SALON_REJECTED") {
       return "Salon Rejected";
     }
 
     return reason || "-";
   };
-
   const getStatusStyle = (value) => {
     if (value === "COMPLETED") {
       return {
@@ -198,20 +172,17 @@ const formatTime = (value) => {
         color: "#16834B",
       };
     }
-
     if (value === "FAILED") {
       return {
         backgroundColor: "#FDECEC",
         color: "#D32F2F",
       };
     }
-
     return {
       backgroundColor: "#FFF5DD",
       color: "#B77900",
     };
   };
-
   if (loading) {
     return (
       <Box
@@ -226,7 +197,6 @@ const formatTime = (value) => {
       </Box>
     );
   }
-
   if (!refund) {
     return (
       <Box sx={{ p: 3 }}>
@@ -240,7 +210,6 @@ const formatTime = (value) => {
         >
           Refund not found
         </Typography>
-
         <Button
           variant="outlined"
           startIcon={<ArrowBack />}
@@ -251,11 +220,9 @@ const formatTime = (value) => {
       </Box>
     );
   }
-
   const booking = refund.booking;
   const customer = booking?.customer;
   const salon = booking?.salon;
-
   return (
     <Box
       sx={{
@@ -264,7 +231,6 @@ const formatTime = (value) => {
         minHeight: "100%",
       }}
     >
-      {/* Header */}
       <Box
         sx={{
           display: "flex",
@@ -290,7 +256,6 @@ const formatTime = (value) => {
         >
           <ArrowBack fontSize="small" />
         </Box>
-
         <Box sx={{ flex: 1 }}>
           <Typography
             sx={{
@@ -301,7 +266,6 @@ const formatTime = (value) => {
           >
             Refund Details
           </Typography>
-
           <Typography
             sx={{
               fontSize: 13,
@@ -312,7 +276,6 @@ const formatTime = (value) => {
             REF{String(refund.id).padStart(4, "0")}
           </Typography>
         </Box>
-
         <Box
           sx={{
             px: 1.5,
@@ -326,12 +289,10 @@ const formatTime = (value) => {
           {refund.refundStatus === "COMPLETED"
             ? "Completed"
             : refund.refundStatus === "FAILED"
-            ? "Failed"
-            : "Pending"}
+              ? "Failed"
+              : "Pending"}
         </Box>
       </Box>
-
-      {/* Main Grid */}
       <Box
         sx={{
           display: "grid",
@@ -342,9 +303,7 @@ const formatTime = (value) => {
           gap: 2.5,
         }}
       >
-        {/* Left */}
         <Box>
-          {/* Refund Summary */}
           <Box
             sx={{
               backgroundColor: "#FFFFFF",
@@ -364,7 +323,6 @@ const formatTime = (value) => {
             >
               Refund Summary
             </Typography>
-
             <Box
               sx={{
                 display: "grid",
@@ -380,51 +338,43 @@ const formatTime = (value) => {
                 label="Refund ID"
                 value={`REF${String(refund.id).padStart(4, "0")}`}
               />
-
               <InfoRow
                 icon={<Receipt fontSize="small" />}
                 label="Booking ID"
                 value={booking?.bookingId}
               />
-
               <InfoRow
                 icon={<CurrencyExchange fontSize="small" />}
                 label="Refund Amount"
-                value={`₹${Number(
-                  refund.refundAmount || 0
-                ).toLocaleString("en-IN")}`}
+                value={`₹${Number(refund.refundAmount || 0).toLocaleString(
+                  "en-IN",
+                )}`}
               />
-
               <InfoRow
                 icon={<CheckCircle fontSize="small" />}
                 label="Refund Reason"
                 value={getReason(refund.refundReason)}
               />
-
               <InfoRow
                 icon={<CreditCard fontSize="small" />}
                 label="Payment Method"
                 value={refund.paymentMethod}
               />
-
               <InfoRow
                 icon={<ConfirmationNumber fontSize="small" />}
                 label="Transaction ID"
                 value={refund.transactionId}
               />
-
               <InfoRow
                 icon={<CalendarMonth fontSize="small" />}
                 label="Created Date"
                 value={formatDate(refund.createdAt)}
               />
-
               <InfoRow
                 icon={<AccessTime fontSize="small" />}
                 label="Created Time"
                 value={formatTime(refund.createdAt)}
               />
-
               <InfoRow
                 icon={<CalendarMonth fontSize="small" />}
                 label="Refunded Date"
@@ -432,16 +382,11 @@ const formatTime = (value) => {
               />
             </Box>
           </Box>
-
         </Box>
-
-        {/* Right */}
         <Box>
-          {/* Amount Card */}
           <Box
             sx={{
-              background:
-                "linear-gradient(135deg, #5B3CC4, #7B61D8)",
+              background: "linear-gradient(135deg, #5B3CC4, #7B61D8)",
               borderRadius: 3,
               p: 3,
               color: "#FFFFFF",
@@ -457,7 +402,6 @@ const formatTime = (value) => {
             >
               REFUND AMOUNT
             </Typography>
-
             <Typography
               sx={{
                 fontSize: 32,
@@ -465,11 +409,8 @@ const formatTime = (value) => {
                 mt: 1,
               }}
             >
-              ₹{Number(
-                refund.refundAmount || 0
-              ).toLocaleString("en-IN")}
+              ₹{Number(refund.refundAmount || 0).toLocaleString("en-IN")}
             </Typography>
-
             <Typography
               sx={{
                 fontSize: 12,
@@ -480,8 +421,6 @@ const formatTime = (value) => {
               {getReason(refund.refundReason)}
             </Typography>
           </Box>
-
-          {/* Status Update */}
           <Box
             sx={{
               backgroundColor: "#FFFFFF",
@@ -500,7 +439,6 @@ const formatTime = (value) => {
             >
               Refund Status
             </Typography>
-
             <Typography
               sx={{
                 fontSize: 11,
@@ -511,43 +449,33 @@ const formatTime = (value) => {
             >
               STATUS
             </Typography>
-
             <Select
-  fullWidth
-  size="small"
-  value={status}
-  disabled={
-    refund?.refundStatus === "COMPLETED" ||
-    refund?.refundStatus === "FAILED"
-  }
-  onChange={(e) => setStatus(e.target.value)}
+              fullWidth
+              size="small"
+              value={status}
+              disabled={
+                refund?.refundStatus === "COMPLETED" ||
+                refund?.refundStatus === "FAILED"
+              }
+              onChange={(e) => setStatus(e.target.value)}
               sx={{
                 borderRadius: 2,
                 mb: 2,
               }}
             >
-              <MenuItem value="PENDING">
-                Pending
-              </MenuItem>
-
-              <MenuItem value="COMPLETED">
-                Completed
-              </MenuItem>
-
-              <MenuItem value="FAILED">
-                Failed
-              </MenuItem>
+              <MenuItem value="PENDING">Pending</MenuItem>
+              <MenuItem value="COMPLETED">Completed</MenuItem>
+              <MenuItem value="FAILED">Failed</MenuItem>
             </Select>
-
             <Button
               fullWidth
               variant="contained"
               disabled={
-  updating ||
-  status === refund.refundStatus ||
-  refund?.refundStatus === "COMPLETED" ||
-  refund?.refundStatus === "FAILED"
-}
+                updating ||
+                status === refund.refundStatus ||
+                refund?.refundStatus === "COMPLETED" ||
+                refund?.refundStatus === "FAILED"
+              }
               onClick={updateStatus}
               sx={{
                 textTransform: "none",
@@ -563,58 +491,71 @@ const formatTime = (value) => {
             </Button>
           </Box>
         </Box>
-        {/* Customer and Salon Information */}
-<Box
-  sx={{
-    gridColumn: "1 / -1",
-    display: "grid",
-    gridTemplateColumns: {
-      xs: "1fr",
-      md: "1fr 1fr",
-    },
-    gap: 2.5,
-    width: "100%",
-  }}
->
-  {/* Customer Information */}
-  <Box
-    sx={{
-      backgroundColor: "#FFFFFF",
-      border: "1px solid #ECE9F1",
-      borderRadius: 3,
-      p: 2.5,
-      minWidth: 0,
-    }}
-  >
-    <Typography sx={{ fontSize: 16, fontWeight: 800, color: "#292431", mb: 2 }}>
-      Customer Information
-    </Typography>
-
-    <InfoRow icon={<Person fontSize="small" />} label="Customer" value={customer?.name} />
-    <InfoRow icon={<Phone fontSize="small" />} label="Mobile" value={customer?.mobile} />
-    <InfoRow icon={<Email fontSize="small" />} label="Email" value={customer?.email} />
-  </Box>
-
-  {/* Salon Information */}
-  <Box
-    sx={{
-      backgroundColor: "#FFFFFF",
-      border: "1px solid #ECE9F1",
-      borderRadius: 3,
-      p: 2.5,
-      minWidth: 0,
-    }}
-  >
-    <Typography sx={{ fontSize: 16, fontWeight: 800, color: "#292431", mb: 2 }}>
-      Salon Information
-    </Typography>
-
-    <InfoRow icon={<Storefront fontSize="small" />} label="Salon" value={salon?.name} />
-  </Box>
-</Box>
+        <Box
+          sx={{
+            gridColumn: "1 / -1",
+            display: "grid",
+            gridTemplateColumns: {
+              xs: "1fr",
+              md: "1fr 1fr",
+            },
+            gap: 2.5,
+            width: "100%",
+          }}
+        >
+          <Box
+            sx={{
+              backgroundColor: "#FFFFFF",
+              border: "1px solid #ECE9F1",
+              borderRadius: 3,
+              p: 2.5,
+              minWidth: 0,
+            }}
+          >
+            <Typography
+              sx={{ fontSize: 16, fontWeight: 800, color: "#292431", mb: 2 }}
+            >
+              Customer Information
+            </Typography>
+            <InfoRow
+              icon={<Person fontSize="small" />}
+              label="Customer"
+              value={customer?.name}
+            />
+            <InfoRow
+              icon={<Phone fontSize="small" />}
+              label="Mobile"
+              value={customer?.mobile}
+            />
+            <InfoRow
+              icon={<Email fontSize="small" />}
+              label="Email"
+              value={customer?.email}
+            />
+          </Box>
+          <Box
+            sx={{
+              backgroundColor: "#FFFFFF",
+              border: "1px solid #ECE9F1",
+              borderRadius: 3,
+              p: 2.5,
+              minWidth: 0,
+            }}
+          >
+            <Typography
+              sx={{ fontSize: 16, fontWeight: 800, color: "#292431", mb: 2 }}
+            >
+              Salon Information
+            </Typography>
+            <InfoRow
+              icon={<Storefront fontSize="small" />}
+              label="Salon"
+              value={salon?.name}
+            />
+          </Box>
+        </Box>
       </Box>
     </Box>
   );
 };
-
 export default RefundDetails;
