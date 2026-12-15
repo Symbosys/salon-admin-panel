@@ -58,3 +58,4 @@ jobs:
               PORT=8002 pm2 start npm --name "salon-admin" -- start
             fi
             pm2 save
+
